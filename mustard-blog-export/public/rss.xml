@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>The Mustard Man</title>
+  <link>https://the-mustard-man.web.app/</link>
+  <description>A personal blog about life, thoughts, and questionable condiment habits.</description>
+  <item>
+    <title>Habits And The 5AM Club</title>
+    <link>https://the-mustard-man.web.app/#post/habits-and-the-5am-club-mm0fn04u</link>
+    <guid isPermaLink="false">post-mm0fn04u</guid>
+    <pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
+    <description>Morning ritual of 20 minutes for the body, 20 minutes for the soul, 20 minutes for the brain.</description>
+  </item>
+  <item>
+    <title>Why Mustard?</title>
+    <link>https://the-mustard-man.web.app/#post/why-mustard-mlvggysw</link>
+    <guid isPermaLink="false">post-mlvggysw</guid>
+    <pubDate>Fri, 21 Feb 2025 00:00:00 +0000</pubDate>
+    <description>To mustard something - a hobby, an idea, a passing interest, is the act of deep-diving into the most extreme corners of Reddit, niche forums, and obsessive communities, following a spark of interest all the way to the obsession.</description>
+  </item>
+</channel>
+</rss>

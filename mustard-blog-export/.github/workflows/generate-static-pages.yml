@@ -1,0 +1,53 @@
+name: Generate Static Post Pages
+
+# Regenerates public/post/**, sitemap.xml, rss.xml, and robots.txt from
+# Firestore, then deploys the result to Firebase Hosting. Runs on a
+# schedule (Firestore has no webhook we can trigger this from directly)
+# and can also be run manually right after publishing a post.
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Generate static pages
+        run: python scripts/generate_static_pages.py
+
+      - name: Commit generated files
+        id: commit
+        run: |
+          if git diff --quiet -- public/post public/sitemap.xml public/rss.xml public/robots.txt; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes to commit."
+            exit 0
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/post public/sitemap.xml public/rss.xml public/robots.txt
+          git commit -m "Regenerate static post pages, sitemap, RSS"
+          git push
+
+      - name: Deploy to Firebase Hosting
+        if: steps.commit.outputs.changed == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: "${{ secrets.GITHUB_TOKEN }}"
+          firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT_THE_MUSTARD_MAN }}"
+          projectId: the-mustard-man
+          channelId: live

@@ -1,0 +1,1481 @@
+<!--
+  THE MUSTARD MAN v3 — OPTION B: PIXEL EDITORIAL (DRASTIC)
+  Same colors & Firebase, completely new editorial layout.
+  Compare with the-mustard-man.html and mustardman-v2.html
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Mustard Man</title>
+<meta name="description"          id="meta-desc"  content="A personal blog about life, thoughts, and questionable condiment habits."/>
+<meta property="og:type"          id="og-type"    content="website"/>
+<meta property="og:title"         id="og-title"   content="The Mustard Man"/>
+<meta property="og:description"   id="og-desc"    content="A personal blog about life, thoughts, and questionable condiment habits."/>
+<meta property="og:url"           id="og-url"     content=""/>
+<meta name="twitter:card"                          content="summary"/>
+<meta name="twitter:title"        id="tw-title"   content="The Mustard Man"/>
+<meta name="twitter:description"  id="tw-desc"    content="A personal blog about life, thoughts, and questionable condiment habits."/>
+<link rel="alternate" type="application/rss+xml" title="The Mustard Man" href="/rss.xml"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<!-- Analytics: sign up free at https://goatcounter.com, then replace YOUR-CODE below with your site code
+     (Settings → Site → the URL slug, e.g. "mustardman" for mustardman.goatcounter.com). No cookie banner needed. -->
+<script data-goatcounter="https://YOUR-CODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+/* ── RESET ─────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --mu:#f5c518;--mu2:#c9960f;--mu-muted:#7a6010;--mu-subtle:rgba(245,197,24,.10);--dk:#0d0d0d;--pan:#181818;--pan2:#222;
+  --gr:#39ff14;--rd:#ff3c38;--bl:#00cfff;--wh:#efefef;--gy:#777;
+  --px:4px;--r:4px;
+  --glow:0 0 24px rgba(245,197,24,.13);
+}
+html{scroll-behavior:smooth}
+body{background:var(--dk);color:var(--wh);font-family:'Pixelify Sans',monospace;font-size:16px;
+     line-height:1.8;min-height:100vh;overflow-x:hidden}
+::selection{background:var(--mu);color:var(--dk)}
+::-moz-selection{background:var(--mu);color:var(--dk)}
+
+/* ── SCANLINE ───────────────────────────────── */
+body::before{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 4px);
+  pointer-events:none;z-index:9999}
+@keyframes crt{0%,97%,100%{opacity:1}98%{opacity:.93}99%{opacity:.97}}
+body{animation:crt 9s infinite}
+
+/* charming for 10 seconds, fatiguing for a 5-minute read — respect the OS-level request to cut motion */
+@media(prefers-reduced-motion:reduce){
+  body::before{display:none}
+  body{animation:none}
+}
+
+/* ── SCROLLBAR ──────────────────────────────── */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--dk)}
+::-webkit-scrollbar-thumb{background:var(--mu);border:2px solid var(--dk)}
+
+/* ── STAR CANVAS ────────────────────────────── */
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── VIEWS ──────────────────────────────────── */
+.view{position:relative;z-index:1}
+.hidden{display:none!important}
+
+/* ── READING PROGRESS ───────────────────────── */
+#read-progress{position:fixed;top:0;left:0;height:3px;background:var(--mu);width:0%;z-index:10000;
+  box-shadow:0 0 8px var(--mu);transition:width .1s linear}
+
+/* ══════════════════════════════════════════
+   HOME VIEW
+══════════════════════════════════════════ */
+
+/* ── HOME HERO ──────────────────────────────── */
+.home-hero{padding:42px 18px 34px;border-bottom:var(--px) solid var(--mu);background:linear-gradient(180deg,rgba(245,197,24,.08),rgba(245,197,24,0))}
+.home-hero-inner{max-width:1140px;margin:0 auto}
+.hero-kicker{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--mu-muted);letter-spacing:3px;margin-bottom:14px}
+.site-title{font-family:'Press Start 2P',monospace;font-size:clamp(20px,5vw,44px);color:var(--mu);
+  text-shadow:3px 3px 0 var(--mu2),6px 6px 0 rgba(201,150,15,.3);letter-spacing:3px;line-height:1.3;margin-bottom:14px}
+.hero-value{font-family:'Lora',Georgia,serif;font-size:clamp(18px,2.1vw,28px);line-height:1.5;color:#dbdbdb;max-width:760px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.hero-btn{font-family:'Press Start 2P',monospace;font-size:8px;padding:10px 14px;border:var(--px) solid var(--mu);text-decoration:none;color:var(--wh);display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+.hero-btn:hover{background:var(--mu);color:var(--dk)}
+.hero-btn.primary{background:var(--mu);color:var(--dk)}
+.hero-btn.primary:hover{background:var(--mu2);border-color:var(--mu2)}
+.hero-textlink{font-family:'Pixelify Sans',monospace;font-size:14px;color:var(--gy);text-decoration:underline;text-underline-offset:4px;align-self:center;transition:color .15s}
+.hero-textlink:hover{color:var(--mu)}
+.hero-rule{display:flex;align-items:center;gap:12px;margin-top:18px}
+.hero-rule::before,.hero-rule::after{content:'';flex:1;height:var(--px);background:var(--mu)}
+.hero-rule span{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--gr);white-space:nowrap}
+@media(max-width:800px){.home-hero{padding:34px 16px 28px}.hero-actions{flex-direction:column;align-items:flex-start}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.blink{animation:blink 1s step-end infinite}
+.coin{display:inline-block;width:14px;height:14px;background:var(--mu);border-radius:50%;vertical-align:middle;margin:0 5px;
+  animation:cspin 1.2s steps(4) infinite;box-shadow:2px 2px 0 var(--mu2)}
+@keyframes cspin{0%{transform:scaleX(1);background:var(--mu)}25%{transform:scaleX(.5);background:var(--mu2)}
+  50%{transform:scaleX(.05);background:var(--mu2)}75%{transform:scaleX(.5);background:var(--mu)}100%{transform:scaleX(1);background:var(--mu)}}
+
+/* ── NAV ────────────────────────────────────── */
+nav{background:var(--pan);border-bottom:var(--px) solid var(--mu);
+    padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.nav-links{display:flex;flex-wrap:wrap;gap:6px}
+.nav-links a{color:var(--wh);text-decoration:none;font-family:'Pixelify Sans',monospace;font-size:13px;margin:0;padding:5px 10px;
+  border:var(--px) solid transparent;display:inline-block;transition:all .1s}
+.nav-links a:hover{color:var(--mu);border-color:var(--mu);background:rgba(245,197,24,.07)}
+.nav-search{display:flex;align-items:center;gap:6px;flex:1;max-width:280px;margin:0 16px}
+.nav-search-input{background:transparent;border:var(--px) solid var(--pan2);color:var(--wh);
+  font-family:'Press Start 2P',monospace;font-size:8px;padding:6px 10px;outline:none;width:100%;transition:border-color .2s;min-width:0}
+.nav-search-input::placeholder{color:var(--gy)}
+.nav-search-input:focus{border-color:var(--mu)}
+.nav-search-clear{font-family:'Press Start 2P',monospace;font-size:9px;background:transparent;
+  color:var(--gy);border:none;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0}
+.nav-search-clear:hover{color:var(--mu)}
+@media(max-width:800px){
+  nav{flex-wrap:wrap;gap:10px}
+  .nav-search{order:3;max-width:none;width:100%;margin:0}
+}
+
+/* ── TICKER ─────────────────────────────────── */
+.latest-bar{background:rgba(245,197,24,.14);border-bottom:var(--px) solid rgba(245,197,24,.3);padding:9px 16px}
+.latest-inner{max-width:1140px;margin:0 auto;font-family:'Press Start 2P',monospace;font-size:7px;color:var(--mu)}
+.latest-link{color:var(--wh);text-decoration:none}
+.latest-link:hover{color:var(--mu)}
+
+/* ── HOME LAYOUT ─────────────────────────────── */
+.home-wrap{max-width:1140px;margin:0 auto;padding:0 18px 80px}
+.home-grid{display:grid;grid-template-columns:1fr 300px;gap:40px;margin-top:40px;align-items:start}
+@media(max-width:800px){.home-grid{grid-template-columns:1fr}}
+
+/* ── SECTION LABEL ──────────────────────────── */
+.slabel{font-size:8px;color:var(--mu);letter-spacing:2px;margin-bottom:20px;font-family:'Press Start 2P',monospace;
+  display:flex;align-items:center;gap:10px}
+.slabel::before,.slabel::after{content:'';flex:1;height:var(--px);background:var(--mu)}
+.search-label{font-size:8px;color:var(--mu);letter-spacing:2px;margin-bottom:18px;
+  display:flex;align-items:center;gap:10px}
+.search-label::before,.search-label::after{content:'';flex:1;height:var(--px);background:var(--mu)}
+
+/* ── HORIZONTAL POST CARDS (HOME) ───────────── */
+.posts{display:flex;flex-direction:column;gap:16px}
+.posts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:800px){.posts-grid{grid-template-columns:1fr}}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* cards = featured + grid */
+.card{background:var(--pan);border:1px solid rgba(245,197,24,.3);padding:20px;position:relative;cursor:pointer;
+  transition:border-color .15s,transform .15s,background .15s;animation:fadeup .35s ease-out both}
+.card:hover{background:#1d1d1d;border-color:var(--mu);transform:translateY(-2px)}
+.featured-card{padding:28px}
+.card-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;align-items:center}
+.c-date{font-family:'Pixelify Sans',monospace;color:var(--mu);font-size:12px}
+.c-cat{font-family:'Pixelify Sans',monospace;color:var(--bl);font-size:12px;
+  border:2px solid var(--bl);padding:2px 7px;background:rgba(0,207,255,.06)}
+.c-read{font-family:'Pixelify Sans',monospace;color:var(--gy);font-size:12px}
+.c-mood{font-size:15px;line-height:1}
+.card-title{font-family:'Lora',Georgia,serif;font-size:clamp(20px,2.5vw,30px);color:var(--wh);
+  margin-bottom:8px;line-height:1.35;white-space:normal}
+.posts-grid .card-title{font-size:clamp(18px,2.1vw,24px)}
+.card-excerpt{font-family:'Lora',Georgia,serif;font-style:italic;font-size:14px;color:#aaa;line-height:1.8;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-family:'Pixelify Sans',monospace;font-size:12px;padding:2px 7px;border:1px solid rgba(245,197,24,.35);color:var(--mu)}
+
+/* new post card */
+.new-card{background:transparent;border:var(--px) dashed var(--mu);padding:20px;text-align:center;cursor:pointer;transition:background .1s;margin-top:4px;grid-column:1/-1}
+.new-card:hover{background:rgba(245,197,24,.05)}
+.new-card span{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--mu)}
+
+/* ── SIDEBAR ─────────────────────────────────── */
+.sidebar{display:flex;flex-direction:column;gap:24px}
+.widget{background:var(--pan);border:var(--px) solid var(--mu-muted);padding:18px;box-shadow:var(--glow)}
+.wtitle{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--mu);border-bottom:var(--px) solid var(--mu-muted);padding-bottom:8px;margin-bottom:14px}
+.psprite{width:48px;height:48px;display:block;margin:0 auto 10px;image-rendering:pixelated}
+.pname{text-align:center;font-size:9px;color:var(--gr);margin-bottom:6px;font-family:'Press Start 2P',monospace}
+.pbio{font-family:'Lora',Georgia,serif;font-size:14px;color:var(--gy);text-align:center;line-height:1.7;font-style:italic}
+.stat-row{font-family:'Pixelify Sans',monospace;display:flex;justify-content:space-between;font-size:13px;margin-top:8px;padding-top:8px;border-top:2px solid var(--pan2)}
+.stat-v{color:var(--mu)}
+.hs-list{list-style:none;counter-reset:hs}
+.hs-list li{font-family:'Pixelify Sans',monospace;counter-increment:hs;font-size:13px;padding:5px 0;border-bottom:2px solid var(--pan2);display:flex;gap:7px}
+.hs-list li::before{content:counter(hs,decimal-leading-zero);color:var(--mu);min-width:20px}
+.hs-p{flex:1;color:var(--wh)}
+.hs-s{color:var(--gr)}
+
+/* ── SUBSCRIBE (newsletter banner, main content) ───────────────────────── */
+.substack-wrap{border:1px solid rgba(245,197,24,.28);background:rgba(245,197,24,.03);padding:8px}
+.substack-wrap iframe{display:block;width:100%;border:none;background:transparent}
+.substack-fallback{margin-top:8px;font-family:'Pixelify Sans',monospace;font-size:13px}
+.substack-fallback a{color:var(--mu);text-decoration:none}
+.substack-fallback a:hover{color:var(--wh)}
+
+/* ── NEWSLETTER BANNER ─────────────────────── */
+.newsletter-banner{margin-top:30px;background:rgba(245,197,24,.05);border:1px solid rgba(245,197,24,.4);padding:22px}
+.newsletter-title{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--mu);margin-bottom:8px}
+.newsletter-copy{font-family:'Lora',Georgia,serif;font-size:17px;color:#ddd;line-height:1.7;margin-bottom:12px}
+
+/* ── FOOTER ──────────────────────────────────── */
+footer{font-family:'Pixelify Sans',monospace;text-align:center;padding:36px 16px;border-top:var(--px) solid var(--mu);
+  font-size:13px;color:var(--gy);line-height:2.6;margin-top:60px}
+.flogo{font-size:13px;color:var(--mu);margin-bottom:12px;letter-spacing:4px}
+.gameover{font-size:11px;color:var(--rd);display:block;margin:8px 0;text-shadow:2px 2px 0 rgba(255,60,56,.3)}
+.footer-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:10px 0}
+.footer-links a{color:var(--mu);text-decoration:none}
+.footer-links a:hover{color:var(--wh)}
+.adm-footer-link{color:var(--gy);text-decoration:none;cursor:pointer;font-size:12px;
+  opacity:.35;transition:opacity .2s;display:inline-block;margin-top:8px}
+.adm-footer-link:hover{opacity:1;color:var(--mu)}
+
+/* ══════════════════════════════════════════
+   POST VIEW — DRASTIC REDESIGN
+══════════════════════════════════════════ */
+
+/* sticky post top bar */
+.post-header{background:var(--pan);border-bottom:var(--px) solid var(--mu);padding:12px 24px;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.ph-title{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--mu)}
+.ph-back{font-family:'Press Start 2P',monospace;font-size:8px;background:transparent;color:var(--wh);
+  border:var(--px) solid var(--mu);padding:7px 14px;cursor:pointer;transition:all .1s}
+.ph-back:hover{background:var(--mu);color:var(--dk)}
+
+/* HERO title card — full-width "level intro" panel */
+.post-hero-card{background:var(--pan);border-bottom:var(--px) solid var(--mu);padding:48px 24px 40px;
+  text-align:center;position:relative;box-shadow:var(--glow);overflow:hidden}
+.post-hero-card::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(245,197,24,.015) 40px,rgba(245,197,24,.015) 41px);
+  pointer-events:none}
+.hero-corner{position:absolute;font-family:'Press Start 2P',monospace;font-size:8px;color:var(--mu-muted)}
+.hero-corner.tl{top:12px;left:16px}
+.hero-corner.tr{top:12px;right:16px}
+.hero-corner.bl{bottom:12px;left:16px}
+.hero-corner.br{bottom:12px;right:16px}
+.hero-cat{display:inline-block;background:var(--mu);color:var(--dk);
+  font-family:'Press Start 2P',monospace;font-size:8px;padding:5px 14px;margin-bottom:20px;letter-spacing:2px}
+.hero-kicker{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--mu-muted);
+  letter-spacing:3px;margin-bottom:16px}
+.hero-h1{font-family:'Press Start 2P',monospace;font-size:clamp(16px,3.5vw,28px);color:var(--wh);
+  line-height:1.6;margin-bottom:24px;max-width:700px;margin-left:auto;margin-right:auto;
+  text-shadow:2px 2px 0 var(--dk),4px 4px 0 rgba(245,197,24,.15)}
+/* XP stat bar */
+.xp-bar{display:inline-flex;gap:0;border:2px solid var(--pan2);margin-bottom:20px;flex-wrap:wrap;justify-content:center}
+.xp-item{font-family:'Press Start 2P',monospace;font-size:7px;padding:6px 14px;color:var(--gy);
+  border-right:2px solid var(--pan2)}
+.xp-item:last-child{border-right:none}
+.xp-item strong{color:var(--mu);display:block;font-size:9px;margin-bottom:2px}
+.hero-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hero-tag{font-family:'Press Start 2P',monospace;font-size:7px;padding:3px 9px;border:2px solid var(--bl);color:var(--bl)}
+
+/* post reading area — two column */
+.post-reading-area{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:220px 1fr;gap:48px;padding:0 24px 80px;align-items:start}
+@media(max-width:720px){.post-reading-area{grid-template-columns:1fr;padding:0 16px 60px}}
+
+/* sticky left column */
+.post-left-col{position:sticky;top:72px;display:flex;flex-direction:column;gap:20px}
+@media(max-width:720px){.post-left-col{position:static}}
+
+/* TOC */
+.toc-box{background:var(--pan);border:var(--px) solid var(--mu-muted);padding:16px;box-shadow:var(--glow)}
+.toc-title{font-family:'Pixelify Sans',monospace;font-size:13px;color:var(--mu);letter-spacing:1px;
+  margin-bottom:12px;border-bottom:2px solid var(--mu-muted);padding-bottom:8px}
+.toc-list{list-style:none}
+.toc-list li{margin-bottom:7px}
+.toc-list a{font-family:'Pixelify Sans',monospace;font-size:12px;color:var(--gy);text-decoration:none;
+  display:block;padding:3px 0 3px 10px;border-left:2px solid transparent;transition:all .1s;line-height:1.6}
+.toc-list a:hover,.toc-list a.active{color:var(--mu);border-left-color:var(--mu)}
+
+/* author sidebar card */
+.author-side-card{background:var(--pan);border:var(--px) solid var(--mu-muted);padding:16px;text-align:center}
+.author-side-sprite{width:40px;height:40px;display:block;margin:0 auto 10px;image-rendering:pixelated}
+.author-side-name{font-family:'Pixelify Sans',monospace;font-size:13px;color:var(--mu);margin-bottom:6px;letter-spacing:1px}
+.author-side-bio{font-family:'Lora',Georgia,serif;font-size:13px;color:var(--gy);line-height:1.7;font-style:italic}
+
+/* post body column */
+.post-right-col{}
+
+/* COIN TL;DR box */
+.coin-tldr{background:rgba(245,197,24,.04);border:var(--px) solid var(--mu);padding:0;margin-bottom:36px;position:relative}
+@keyframes border-march{0%{background-position:0 0,100% 0,100% 100%,0 100%}100%{background-position:100% 0,100% 100%,0 100%,0 0}}
+.coin-tldr-header{background:var(--mu);padding:8px 16px;display:flex;align-items:center;gap:10px}
+.coin-tldr-header .coin{width:12px;height:12px;margin:0}
+.coin-tldr-label{font-family:'Pixelify Sans',monospace;font-size:13px;color:var(--dk);letter-spacing:1px}
+.coin-tldr-body{padding:16px 18px;font-family:'Lora',Georgia,serif;font-size:15px;color:#bbb;line-height:1.85;font-style:italic}
+
+/* post body — serif reading font for body text */
+.post-body{font-family:'Lora',Georgia,serif;font-size:18px;color:#d8d8d8;line-height:1.95;max-width:62ch}
+.post-body p{margin-bottom:24px}
+
+/* chapter-card h2 */
+.post-body h2{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--dk);
+  background:var(--mu);padding:12px 18px;margin:52px -18px 24px;line-height:1.6;
+  display:flex;align-items:center;gap:10px}
+.post-body h2::before{content:'▌';opacity:.6}
+
+.post-body blockquote{border-left:4px solid var(--mu);padding:12px 20px;color:#999;
+  font-style:italic;margin:28px 0;background:rgba(245,197,24,.03)}
+.post-body ul{margin:14px 0 24px 28px}
+.post-body li{margin-bottom:12px}
+.post-body strong{color:var(--mu);font-weight:700}
+.post-body em{color:var(--gr)}
+.post-body code{background:var(--pan2);padding:2px 6px;font-size:14px;color:var(--bl);font-family:monospace}
+.post-body hr{border:none;margin:36px 0;text-align:center}
+.post-body hr::after{content:'· · · · ·';font-family:'Press Start 2P',monospace;font-size:8px;color:var(--mu-muted);letter-spacing:6px}
+.post-body .post-img{max-width:100%;height:auto;display:block;margin:24px 0;border:var(--px) solid var(--mu)}
+
+/* LEVEL COMPLETE / achievements end card */
+.level-complete{background:var(--pan);border:var(--px) solid var(--mu);padding:0;margin-top:48px;box-shadow:var(--glow)}
+.lc-header{background:var(--mu);padding:12px 20px;display:flex;align-items:center;gap:12px}
+.lc-title{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--dk);letter-spacing:2px}
+.lc-body{padding:20px 24px}
+.lc-label{font-family:'Pixelify Sans',monospace;font-size:13px;color:var(--gy);margin-bottom:12px;letter-spacing:2px}
+.lc-items{list-style:none;display:flex;flex-direction:column;gap:8px}
+.lc-item{font-family:'Lora',Georgia,serif;font-size:15px;color:#ccc;line-height:1.7;
+  display:flex;gap:10px;align-items:flex-start}
+.lc-check{color:var(--gr);font-family:'Press Start 2P',monospace;font-size:9px;flex-shrink:0;margin-top:3px}
+
+/* related posts */
+.related-section{margin-top:36px;border-top:var(--px) solid var(--pan2);padding-top:24px}
+.related-label{font-family:'Pixelify Sans',monospace;font-size:13px;color:var(--mu);letter-spacing:1px;
+  margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.related-label::before,.related-label::after{content:'';flex:1;height:2px;background:var(--mu-muted)}
+.related-list{display:flex;flex-direction:column;gap:8px}
+.related-item{background:var(--pan);border:2px solid var(--pan2);padding:12px 16px;cursor:pointer;
+  transition:border-color .1s;display:flex;justify-content:space-between;align-items:center}
+.related-item:hover{border-color:var(--mu)}
+.related-title{font-family:'Pixelify Sans',monospace;font-size:13px;color:var(--wh);line-height:1.6}
+.related-date{font-family:'Pixelify Sans',monospace;font-size:12px;color:var(--mu);flex-shrink:0;margin-left:12px}
+
+/* prev/next */
+.post-nav{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
+.pnav-btn{font-family:'Pixelify Sans',monospace;font-size:13px;color:var(--wh);background:var(--pan);
+  border:var(--px) solid var(--mu);padding:14px 18px;cursor:pointer;text-decoration:none;
+  transition:all .1s;flex:1;line-height:1.8}
+.pnav-btn:hover{background:var(--mu);color:var(--dk)}
+.pnav-btn.disabled{opacity:.3;cursor:default;pointer-events:none}
+.pnav-label{font-size:12px;color:var(--gy);display:block;margin-bottom:4px;font-family:'Pixelify Sans',monospace}
+
+/* ══════════════════════════════════════════
+   EDITOR — clean drafts-style writing
+══════════════════════════════════════════ */
+#view-editor{position:fixed;inset:0;z-index:500;background:#161616;overflow-y:auto;display:flex;flex-direction:column}
+
+/* top bar */
+.ed-topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-bottom:1px solid #2a2a2a;background:#161616;flex-shrink:0;position:sticky;top:0;z-index:10}
+.ed-step-label{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--mu)}
+.ed-progress{display:flex;gap:8px;align-items:center}
+.ed-dot{width:8px;height:8px;background:#333;border:2px solid #555}
+.ed-dot.active{background:var(--mu);border-color:var(--mu)}
+.ed-cancel{font-family:'Press Start 2P',monospace;font-size:8px;background:transparent;color:#777;border:1px solid #444;padding:6px 12px;cursor:pointer;transition:all .15s}
+.ed-cancel:hover{border-color:var(--rd);color:var(--rd)}
+
+/* step 0 — template picker */
+#ed-step0{display:block;width:100%;max-width:680px;margin:0 auto;padding:64px 32px 100px}
+@media(max-width:640px){#ed-step0{padding:36px 18px 80px}}
+.ed-tpl-intro{text-align:center;margin-bottom:36px}
+.ed-tpl-title{font-family:'Press Start 2P',monospace;font-size:14px;color:var(--wh);margin-bottom:12px;line-height:1.6}
+.ed-tpl-sub{font-family:'Lora',Georgia,serif;font-size:15px;color:var(--gy);font-style:italic}
+.ed-tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.ed-tpl-grid{grid-template-columns:1fr}}
+.ed-tpl-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;
+  background:var(--pan);border:2px solid var(--pan2);padding:20px 18px;cursor:pointer;transition:border-color .15s,background .15s}
+.ed-tpl-card:hover{border-color:var(--mu);background:rgba(245,197,24,.05)}
+.ed-tpl-icon{font-size:22px}
+.ed-tpl-name{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--mu);letter-spacing:1px}
+.ed-tpl-desc{font-family:'Lora',Georgia,serif;font-size:13px;color:var(--gy);line-height:1.6}
+
+/* step 1 — the writing canvas */
+#ed-step1{display:block;width:100%;max-width:680px;margin:0 auto;padding:48px 32px 100px}
+@media(max-width:640px){#ed-step1{padding:28px 18px 80px}}
+
+/* ── TLDR zone (now lives in step 2 sidebar) */
+.ed-zone-tldr{
+  border:1px solid #4a3800;border-left:3px solid var(--mu);
+  background:#1e1600;margin-bottom:0;
+}
+.ed-zone-label{
+  font-family:'Press Start 2P',monospace;font-size:7px;letter-spacing:1px;
+  padding:7px 14px;display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid #3a2c00;color:var(--mu);background:#271e00;
+}
+.ed-zone-label .zone-hint{font-size:6px;color:#8a7030;font-family:'Lora',Georgia,serif;letter-spacing:0;font-style:italic}
+
+/* ── BODY zone (now the top of step 1) */
+.ed-zone-body{
+  background:transparent;margin:0;position:relative;
+}
+
+/* ── KEYPOINTS zone (bottom) */
+.ed-zone-keypoints{
+  border:1px solid #1a4a10;border-left:3px solid var(--gr);
+  background:#0d1a0b;margin-top:0;
+}
+.ed-zone-keypoints .ed-zone-label{
+  border-bottom:1px solid #1a4a10;color:var(--gr);background:#122010;
+}
+.ed-zone-keypoints .zone-hint{color:#4a8a40!important}
+
+/* title */
+.ed-title-input{
+  width:100%;background:transparent;border:none;
+  color:#f5f5f5;font-family:'Lora',Georgia,serif;font-size:clamp(24px,4vw,36px);
+  font-weight:600;padding:0 0 20px;outline:none;margin-bottom:0;
+  transition:none;line-height:1.3;border-bottom:1px solid #333;
+}
+.ed-title-input::placeholder{color:#444}
+
+/* toolbar */
+.ed-toolbar{display:flex;gap:4px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #2a2a2a;margin-bottom:0}
+.tb-btn{font-family:'Press Start 2P',monospace;font-size:7px;background:transparent;color:#888;border:1px solid #3a3a3a;padding:5px 9px;cursor:pointer;transition:all .1s}
+.tb-btn:hover{border-color:var(--mu);color:var(--mu)}
+.tb-sep{width:1px;background:#333;margin:0 3px;align-self:stretch}
+
+/* TL;DR textarea */
+.ed-tldr-input{
+  width:100%;background:transparent;border:none;
+  color:#e8c458;font-family:'Lora',Georgia,serif;font-size:17px;
+  line-height:1.8;padding:14px 16px;outline:none;resize:none;
+  min-height:72px;display:block;
+}
+.ed-tldr-input::placeholder{color:#6a5420;font-style:italic}
+
+/* body */
+.ed-body-input{
+  width:100%;background:transparent;border:none;
+  color:#e8e8e8;font-family:'Lora',Georgia,serif;font-size:19px;
+  line-height:1.95;padding:20px 0 20px 16px;outline:none;resize:none;
+  min-height:380px;display:block;
+}
+.ed-body-input::placeholder{color:#444;font-style:italic}
+
+/* Key points textarea */
+.ed-keypoints-input{
+  width:100%;background:transparent;border:none;
+  color:#7de86a;font-family:'Lora',Georgia,serif;font-size:17px;
+  line-height:1.8;padding:14px 16px;outline:none;resize:none;
+  min-height:100px;display:block;
+}
+.ed-keypoints-input::placeholder{color:#2a5a20;font-style:italic}
+
+/* section divider between tldr and body */
+.ed-divider{height:1px;background:linear-gradient(90deg,#333 0%,transparent 100%);margin:28px 0 0}
+
+/* status bar */
+.ed-statusbar{display:flex;align-items:center;justify-content:space-between;margin-top:32px;flex-wrap:wrap;gap:10px}
+.ed-stats{font-family:'Press Start 2P',monospace;font-size:7px;color:#444}
+.ed-autosave{font-family:'Press Start 2P',monospace;font-size:7px;color:var(--gr);opacity:0;transition:opacity .3s}
+.ed-autosave.show{opacity:1}
+.ed-next{font-family:'Press Start 2P',monospace;font-size:9px;background:var(--mu);color:var(--dk);border:none;padding:13px 28px;cursor:pointer;transition:background .1s}
+.ed-next:hover{background:var(--mu2)}
+.ed-field-error{border-color:var(--rd)!important;animation:shake .3s ease}
+.ed-title-error{border-bottom-color:var(--rd)!important}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+
+/* step 2 — preview + config */
+#ed-step2{flex:1;display:grid;grid-template-columns:1fr 320px;gap:0;overflow:hidden}
+@media(max-width:760px){#ed-step2{grid-template-columns:1fr;overflow:visible}}
+.ed-preview-pane{padding:32px 40px;overflow-y:auto;border-right:var(--px) solid var(--pan2)}
+@media(max-width:760px){.ed-preview-pane{border-right:none;border-bottom:var(--px) solid var(--pan2)}}
+.ed-preview-label{font-size:8px;color:var(--mu);margin-bottom:20px}
+.ed-preview-title{font-size:clamp(14px,2.5vw,22px);color:var(--wh);margin-bottom:16px;line-height:1.5}
+.ed-preview-body{font-family:'Pixelify Sans',monospace;font-size:15px;color:#bbb;line-height:1.75}
+.ed-preview-body p{margin-bottom:14px}
+.ed-preview-body h2{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--mu);margin:24px 0 12px;padding-left:8px;border-left:3px solid var(--mu)}
+.ed-preview-body blockquote{border-left:4px solid var(--mu);padding-left:12px;color:var(--gy)}
+.ed-preview-body strong{color:var(--mu)}
+.ed-preview-body em{color:var(--gr)}
+.ed-preview-body ul{margin:10px 0 14px 20px}
+.ed-preview-body code{background:var(--pan2);padding:1px 5px;font-size:13px;color:var(--bl)}
+.ed-preview-body hr{border:none;border-top:2px dashed var(--gy);margin:20px 0}
+.ed-config-pane{padding:28px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+.cfg-label{font-size:7px;color:var(--gy);margin-bottom:6px;display:block}
+.cfg-input{width:100%;background:var(--pan);border:var(--px) solid var(--pan2);color:var(--wh);font-family:'Press Start 2P',monospace;font-size:8px;padding:10px;outline:none;transition:border-color .2s}
+.cfg-input:focus{border-color:var(--mu)}
+.mood-grid{display:flex;flex-wrap:wrap;gap:6px}
+.mood-opt{font-size:22px;cursor:pointer;padding:4px 8px;border:var(--px) solid transparent;border-radius:0;transition:border-color .1s;line-height:1}
+.mood-opt.selected,.mood-opt:hover{border-color:var(--mu);background:rgba(245,197,24,.1)}
+.tag-input-area{display:flex;flex-direction:column;gap:6px}
+.tag-chips{display:flex;flex-wrap:wrap;gap:5px;min-height:20px}
+.tchip{font-size:7px;padding:3px 7px;background:rgba(0,207,255,.1);border:2px solid var(--bl);color:var(--bl);display:flex;align-items:center;gap:4px}
+.tchip button{background:none;border:none;color:var(--bl);cursor:pointer;font-size:9px;padding:0;line-height:1}
+.tag-inp{background:var(--pan);border:var(--px) solid var(--pan2);color:var(--wh);font-family:'Press Start 2P',monospace;font-size:8px;padding:8px 10px;width:100%;outline:none}
+.tag-inp:focus{border-color:var(--bl)}
+.tag-hint{font-size:7px;color:var(--gy)}
+.ed-config-actions{display:flex;gap:10px;margin-top:auto}
+.ed-back{font-family:'Press Start 2P',monospace;font-size:8px;background:transparent;color:var(--gy);border:var(--px) solid var(--gy);padding:11px 18px;cursor:pointer;flex:1}
+.ed-back:hover{border-color:var(--mu);color:var(--mu)}
+.ed-publish{font-family:'Press Start 2P',monospace;font-size:8px;background:var(--mu);color:var(--dk);border:none;padding:11px 18px;cursor:pointer;flex:2}
+.ed-publish:hover{background:var(--mu2)}
+.ed-publish:disabled{opacity:.5;cursor:not-allowed}
+
+/* ── NOTIF ───────────────────────────────────── */
+#notif{position:fixed;bottom:20px;right:20px;background:var(--pan);border:var(--px) solid var(--gr);
+  padding:12px 18px;font-size:8px;color:var(--gr);z-index:9000;display:none;max-width:240px;line-height:2}
+
+/* ── ADMIN (unchanged) ───────────────────────── */
+#view-admin{position:fixed;inset:0;z-index:600;background:rgba(5,5,5,.98);overflow-y:auto;display:flex;flex-direction:column}
+.adm-gate{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.adm-card{background:var(--pan);border:var(--px) solid var(--mu);padding:36px 40px;width:min(400px,94vw)}
+.adm-card-title{font-size:11px;color:var(--mu);margin-bottom:6px;letter-spacing:2px}
+.adm-card-sub{font-size:7px;color:var(--gy);margin-bottom:28px;line-height:2}
+.adm-inp{width:100%;background:var(--dk);border:var(--px) solid var(--pan2);color:var(--wh);font-family:'Press Start 2P',monospace;font-size:9px;padding:12px;outline:none;margin-bottom:12px;letter-spacing:2px;transition:border-color .2s}
+.adm-inp:focus{border-color:var(--mu)}
+.adm-inp-err{border-color:var(--rd)!important;animation:shake .3s ease}
+.adm-btn{width:100%;font-family:'Press Start 2P',monospace;font-size:9px;background:var(--mu);color:var(--dk);border:none;padding:13px;cursor:pointer;margin-top:4px}
+.adm-btn:hover{background:var(--mu2)}
+.adm-btn-sec{background:transparent;color:var(--gy);border:var(--px) solid var(--gy);margin-top:8px}
+.adm-btn-sec:hover{background:transparent;border-color:var(--mu);color:var(--mu)}
+.adm-err{font-size:7px;color:var(--rd);margin-top:8px;min-height:16px}
+.adm-loading{font-size:7px;color:var(--gy);margin-top:8px;text-align:center}
+.adm-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:var(--px) solid var(--mu);background:var(--pan);flex-shrink:0}
+.adm-logo{font-size:9px;color:var(--mu)}
+.adm-topbar-right{display:flex;gap:8px;align-items:center}
+.adm-user-email{font-size:7px;color:var(--gy)}
+.adm-logout{font-family:'Press Start 2P',monospace;font-size:7px;background:transparent;color:var(--gy);border:2px solid var(--gy);padding:5px 10px;cursor:pointer}
+.adm-logout:hover{border-color:var(--rd);color:var(--rd)}
+.adm-home{font-family:'Press Start 2P',monospace;font-size:7px;background:transparent;color:var(--gy);border:2px solid var(--gy);padding:5px 10px;cursor:pointer}
+.adm-home:hover{border-color:var(--mu);color:var(--mu)}
+.adm-tabs{display:flex;border-bottom:var(--px) solid var(--pan2);background:var(--pan);flex-shrink:0}
+.adm-tab{font-family:'Press Start 2P',monospace;font-size:8px;padding:12px 20px;background:transparent;color:var(--gy);border:none;cursor:pointer;border-bottom:var(--px) solid transparent;transition:all .1s}
+.adm-tab:hover{color:var(--mu)}
+.adm-tab.active{color:var(--mu);border-bottom-color:var(--mu)}
+.adm-body{flex:1;overflow-y:auto;padding:32px}
+@media(max-width:640px){.adm-body{padding:16px}}
+.adm-section-title{font-size:9px;color:var(--mu);margin-bottom:20px;letter-spacing:2px}
+.adm-post-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.adm-post-item{background:var(--pan2);border:2px solid var(--pan2);padding:14px 18px;display:flex;align-items:center;gap:14px;transition:border-color .1s}
+.adm-post-item:hover{border-color:var(--mu)}
+.adm-pi-info{flex:1;min-width:0}
+.adm-pi-title{font-size:13px;color:var(--wh);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-pi-meta{font-size:10px;color:var(--gy)}
+.adm-pi-btns{display:flex;gap:6px;flex-shrink:0}
+.adm-edit-btn{font-family:'Press Start 2P',monospace;font-size:7px;background:transparent;color:var(--bl);border:2px solid var(--bl);padding:5px 9px;cursor:pointer}
+.adm-edit-btn:hover{background:var(--bl);color:var(--dk)}
+.adm-del-btn{font-family:'Press Start 2P',monospace;font-size:7px;background:transparent;color:var(--rd);border:2px solid var(--rd);padding:5px 9px;cursor:pointer}
+.adm-del-btn:hover{background:var(--rd);color:var(--wh)}
+.adm-new-post-btn{font-family:'Press Start 2P',monospace;font-size:8px;background:var(--mu);color:var(--dk);border:none;padding:12px 20px;cursor:pointer}
+.adm-new-post-btn:hover{background:var(--mu2)}
+.adm-form{max-width:560px;display:flex;flex-direction:column;gap:20px}
+.adm-field label{display:block;font-size:7px;color:var(--gy);margin-bottom:7px}
+.adm-field input,.adm-field textarea{width:100%;background:var(--dk);border:var(--px) solid var(--pan2);color:var(--wh);font-family:'Pixelify Sans',monospace;font-size:15px;padding:11px 14px;outline:none;transition:border-color .2s}
+.adm-field input:focus,.adm-field textarea:focus{border-color:var(--mu)}
+.adm-field textarea{min-height:90px;resize:vertical;line-height:1.7}
+.adm-save-btn{font-family:'Press Start 2P',monospace;font-size:8px;background:var(--gr);color:var(--dk);border:none;padding:13px 24px;cursor:pointer;align-self:flex-start}
+.adm-save-btn:hover{opacity:.85}
+.adm-confirm{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:700;display:flex;align-items:center;justify-content:center}
+.adm-confirm-box{background:var(--pan);border:var(--px) solid var(--rd);padding:28px 32px;width:min(340px,90vw);text-align:center}
+.adm-confirm-msg{font-size:9px;color:var(--wh);margin-bottom:20px;line-height:1.8}
+.adm-confirm-btns{display:flex;gap:10px}
+.adm-confirm-yes{flex:1;font-family:'Press Start 2P',monospace;font-size:8px;background:var(--rd);color:var(--wh);border:none;padding:11px;cursor:pointer}
+.adm-confirm-no{flex:1;font-family:'Press Start 2P',monospace;font-size:8px;background:transparent;color:var(--gy);border:var(--px) solid var(--gy);padding:11px;cursor:pointer}
+.adm-confirm-no:hover{border-color:var(--mu);color:var(--mu)}
+.adm-export-btn{font-family:'Press Start 2P',monospace;font-size:8px;background:transparent;color:var(--bl);border:2px solid var(--bl);padding:12px 20px;cursor:pointer}
+.adm-export-btn:hover{background:var(--bl);color:var(--dk)}
+</style>
+</head>
+<body>
+
+<div id="read-progress"></div>
+<canvas id="starfield"></canvas>
+
+<!-- ══════════════════════════════════════════
+     HOME VIEW
+══════════════════════════════════════════ -->
+<div id="view-home" class="view">
+
+  <div class="home-hero">
+    <div class="home-hero-inner">
+      <div class="hero-kicker">EST. 2025 · PERSONAL BLOG</div>
+      <h1 class="site-title" id="dyn-blog-title">THE MUSTARD MAN</h1>
+      <p class="hero-value" id="dyn-tagline2">Short essays on life, work, and side quests worth leveling up.</p>
+      <div class="hero-actions">
+        <a class="hero-btn primary" href="#posts-section" onclick="document.getElementById('posts-section').scrollIntoView({behavior:'smooth'});return false;">READ THE BLOG</a>
+        <a class="hero-textlink" href="https://substack.com/@themustardman" target="_blank" rel="noopener noreferrer">Subscribe on Substack →</a>
+      </div>
+      <div class="hero-rule">
+        <span><span class="coin"></span> <span id="dyn-tagline">LIFE &amp; THOUGHTS</span> <span class="coin"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-links">
+      <a href="#" onclick="goHome();return false">HOME</a>
+      <a href="#about" onclick="goHome();setTimeout(()=>document.getElementById('about').scrollIntoView({behavior:'smooth'}),80);return false">ABOUT</a>
+      <a href="#newsletter" onclick="goHome();setTimeout(()=>document.getElementById('newsletter').scrollIntoView({behavior:'smooth'}),80);return false">NEWSLETTER</a>
+    </div>
+    <div class="nav-search">
+      <input class="nav-search-input" id="nav-search-input" type="text" placeholder="SEARCH..."
+             autocomplete="off" oninput="performSearch(this.value)"/>
+      <button class="nav-search-clear" id="nav-search-clear" onclick="clearSearch()" title="Clear">×</button>
+    </div>
+  </nav>
+
+  <div class="latest-bar">
+    <div class="latest-inner" id="latest-announcement">
+      NOW READING: <a class="latest-link" href="#" onclick="return false">LOADING...</a>
+    </div>
+  </div>
+
+  <div class="home-wrap">
+    <div class="home-grid">
+
+      <main id="posts-section">
+        <div class="slabel">PLAYER LOGS</div>
+        <div class="posts" id="posts-list">
+          <p style="font-family:'Press Start 2P',monospace;font-size:8px;color:var(--gy);text-align:center;padding:40px 0">LOADING...</p>
+        </div>
+        <section class="newsletter-banner" id="newsletter">
+          <div class="newsletter-title">JOIN THE NEWSLETTER</div>
+          <p class="newsletter-copy">Get new posts in your inbox with one clean click.</p>
+          <div class="substack-wrap">
+            <iframe src="https://themustardman.substack.com/embed" width="100%" height="220" style="border:none;background:transparent;" frameborder="0" scrolling="no"></iframe>
+            <div class="substack-fallback"><a href="https://substack.com/@themustardman" target="_blank" rel="noopener noreferrer">OPEN SUBSTACK SUBSCRIBE PAGE ↗</a></div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sidebar">
+
+        <div class="widget" id="about">
+          <div class="wtitle">▶ PLAYER ONE</div>
+          <svg class="psprite" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <rect x="5" y="1" width="6" height="6" fill="#f5c518"/>
+            <rect x="6" y="3" width="1" height="1" fill="#0d0d0d"/>
+            <rect x="9" y="3" width="1" height="1" fill="#0d0d0d"/>
+            <rect x="7" y="5" width="2" height="1" fill="#0d0d0d"/>
+            <rect x="4" y="7" width="8" height="5" fill="#f5c518"/>
+            <rect x="4" y="9" width="8" height="1" fill="#0d0d0d"/>
+            <rect x="4" y="12" width="3" height="3" fill="#f5c518"/>
+            <rect x="9" y="12" width="3" height="3" fill="#f5c518"/>
+            <rect x="1" y="7" width="3" height="4" fill="#f5c518"/>
+            <rect x="12" y="7" width="3" height="4" fill="#f5c518"/>
+          </svg>
+          <p class="pname" id="dyn-player-name">THE MUSTARD MAN</p>
+          <p class="pbio" id="dyn-player-bio">Just a person with thoughts, a keyboard, and questionable condiment habits.</p>
+          <div class="stat-row"><span>POSTS</span><span class="stat-v" id="stat-posts">0</span></div>
+        </div>
+
+        <div class="widget">
+          <div class="wtitle">▶ TOP POSTS</div>
+          <ol class="hs-list" id="hiscore-list"></ol>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+  <footer>
+    <div class="flogo">THE MUSTARD MAN</div>
+    <div style="font-size:12px;color:var(--mu);letter-spacing:4px">♥ ♥ ♥</div>
+    <span class="gameover blink">SAVE POINT</span>
+    <p>Stories from the condiment frontier, shipped with signal and personality.</p>
+    <div class="footer-links">
+      <a href="https://substack.com/@themustardman" target="_blank" rel="noopener noreferrer">SUBSTACK</a>
+    </div>
+    <p>© 2025 The Mustard Man · All Rights Reserved<br/>Built with 8-bit love · No microtransactions</p>
+    <p style="margin-top:10px;color:var(--mu)">PRESS <span class="blink">▶</span> TO CONTINUE</p>
+    <a class="adm-footer-link" onclick="goAdmin();return false" href="#admin">⚙ ADMIN</a>
+  </footer>
+
+</div><!-- /view-home -->
+
+
+<!-- ══════════════════════════════════════════
+     POST VIEW
+══════════════════════════════════════════ -->
+<div id="view-post" class="view hidden">
+
+  <div class="post-header">
+    <button class="ph-back" onclick="goHome()">◀ BACK</button>
+    <span class="ph-title">THE MUSTARD MAN</span>
+    <button class="nav-write hidden" id="post-new-btn" style="font-size:8px" onclick="openEditor()">+ NEW</button>
+  </div>
+
+  <!-- HERO title card -->
+  <div class="post-hero-card">
+    <div class="hero-corner tl">◤</div>
+    <div class="hero-corner tr">◥</div>
+    <div class="hero-corner bl">◣</div>
+    <div class="hero-corner br">◢</div>
+    <div class="hero-cat" id="pp-category">ENTRY</div>
+    <div class="hero-kicker" id="pp-kicker">ENTRY #001 · LVL 1</div>
+    <h1 class="hero-h1" id="pp-title"></h1>
+    <div class="xp-bar" id="pp-xp-bar">
+      <div class="xp-item"><strong id="xp-date">—</strong>DATE</div>
+      <div class="xp-item"><strong id="xp-words">—</strong>WORDS</div>
+      <div class="xp-item"><strong id="xp-read">~1 MIN</strong>READ TIME</div>
+      <div class="xp-item"><strong id="xp-mood">🎮</strong>MOOD</div>
+    </div>
+    <div class="hero-tags" id="pp-tags"></div>
+  </div>
+
+  <!-- two-column reading area -->
+  <div class="post-reading-area">
+
+    <!-- LEFT: TOC + author -->
+    <div class="post-left-col">
+      <div class="toc-box" id="toc-box">
+        <div class="toc-title">IN THIS POST</div>
+        <ul class="toc-list" id="pp-toc"></ul>
+      </div>
+      <div class="author-side-card">
+        <svg class="author-side-sprite" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" fill="none">
+          <rect x="5" y="1" width="6" height="6" fill="#f5c518"/>
+          <rect x="6" y="3" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="9" y="3" width="1" height="1" fill="#0d0d0d"/>
+          <rect x="7" y="5" width="2" height="1" fill="#0d0d0d"/>
+          <rect x="4" y="7" width="8" height="5" fill="#f5c518"/>
+          <rect x="4" y="9" width="8" height="1" fill="#0d0d0d"/>
+          <rect x="4" y="12" width="3" height="3" fill="#f5c518"/>
+          <rect x="9" y="12" width="3" height="3" fill="#f5c518"/>
+          <rect x="1" y="7" width="3" height="4" fill="#f5c518"/>
+          <rect x="12" y="7" width="3" height="4" fill="#f5c518"/>
+        </svg>
+        <div class="author-side-name" id="bio-name">THE MUSTARD MAN</div>
+        <div class="author-side-bio" id="bio-desc">Just a person with thoughts and questionable condiment habits.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: body -->
+    <div class="post-right-col">
+
+      <!-- COIN TL;DR -->
+      <div class="coin-tldr">
+        <div class="coin-tldr-header">
+          <span class="coin"></span>
+          <span class="coin-tldr-label">INSERT COIN · TL;DR</span>
+        </div>
+        <div class="coin-tldr-body" id="pp-tldr-text">Loading summary...</div>
+      </div>
+
+      <div class="post-body" id="pp-body"></div>
+
+      <!-- LEVEL COMPLETE achievements card -->
+      <div class="level-complete" id="pp-achievements">
+        <div class="lc-header">
+          <span style="font-size:18px">★</span>
+          <span class="lc-title">LEVEL COMPLETE</span>
+        </div>
+        <div class="lc-body">
+          <div class="lc-label">KEY TAKEAWAYS</div>
+          <ul class="lc-items" id="pp-takeaways"></ul>
+        </div>
+      </div>
+
+      <!-- Related posts -->
+      <div class="related-section" id="pp-related"></div>
+
+      <!-- Prev/Next -->
+      <div class="post-nav" id="pp-nav"></div>
+
+    </div>
+  </div>
+
+  <footer style="max-width:1000px;margin:0 auto;padding:0 24px">
+    <div class="flogo">THE MUSTARD MAN</div>
+    <span class="gameover blink">— THANKS FOR PLAYING —</span>
+    <p>© 2025 The Mustard Man · All Rights Reserved</p>
+  </footer>
+
+</div><!-- /view-post -->
+
+
+<!-- EDITOR VIEW (unchanged) -->
+<div id="view-editor" class="view hidden">
+  <div class="ed-topbar">
+    <button class="ed-cancel" onclick="closeEditor()">✕ CANCEL</button>
+    <span class="ed-step-label" id="ed-step-label">STEP 1 OF 2 · WRITE</span>
+    <div class="ed-progress">
+      <div class="ed-dot active" id="dot1"></div>
+      <div class="ed-dot" id="dot2"></div>
+    </div>
+  </div>
+  <div id="ed-step0">
+    <div class="ed-tpl-intro">
+      <div class="ed-tpl-title">WHAT ARE YOU WRITING?</div>
+      <div class="ed-tpl-sub">Pick a starting point — you can change everything after.</div>
+    </div>
+    <div class="ed-tpl-grid">
+      <button class="ed-tpl-card" onclick="startWithTemplate('quick')">
+        <span class="ed-tpl-icon">⚡</span>
+        <span class="ed-tpl-name">QUICK THOUGHT</span>
+        <span class="ed-tpl-desc">~150 words · 10 min. Something that happened, what it made you think.</span>
+      </button>
+      <button class="ed-tpl-card" onclick="startWithTemplate('story')">
+        <span class="ed-tpl-icon">📖</span>
+        <span class="ed-tpl-name">STORY</span>
+        <span class="ed-tpl-desc">Set the scene, what went wrong or surprised you, what you took from it.</span>
+      </button>
+      <button class="ed-tpl-card" onclick="startWithTemplate('list')">
+        <span class="ed-tpl-icon">☰</span>
+        <span class="ed-tpl-name">LIST POST</span>
+        <span class="ed-tpl-desc">"N things about X" — a few headed sections ready to fill.</span>
+      </button>
+      <button class="ed-tpl-card" onclick="startWithTemplate('blank')">
+        <span class="ed-tpl-icon">✎</span>
+        <span class="ed-tpl-name">BLANK</span>
+        <span class="ed-tpl-desc">Start from nothing — for when you already know what to write.</span>
+      </button>
+    </div>
+  </div>
+  <div id="ed-step1" class="hidden">
+
+    <!-- Title + toolbar + body -->
+    <div class="ed-zone-body">
+      <input class="ed-title-input" id="ed-title" type="text" placeholder="Title..." autocomplete="off"
+             oninput="edAutoSave();edUpdateStats()" style="display:block"/>
+      <div class="ed-toolbar">
+        <button class="tb-btn" onclick="edInsert('**','**')" title="Bold">B</button>
+        <button class="tb-btn" onclick="edInsert('*','*')" title="Italic" style="font-style:italic">I</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" onclick="edInsertLine('## ')" title="Heading">H2</button>
+        <button class="tb-btn" onclick="edInsertLine('> ')" title="Quote">"</button>
+        <button class="tb-btn" onclick="edInsertLine('- ')" title="List">•</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" onclick="edInsertLine('---')" title="Divider">—</button>
+        <div class="tb-sep"></div>
+        <button class="tb-btn" onclick="edInsertImageUrl()" title="Insert image URL">🖼</button>
+        <button class="tb-btn" onclick="document.getElementById('img-upload-input').click()" title="Upload image">⬆ IMG</button>
+      </div>
+      <input type="file" id="img-upload-input" accept="image/*" style="display:none" onchange="handleImageUpload(this)"/>
+      <textarea class="ed-body-input" id="ed-body" rows="22"
+                placeholder="Write here..."
+                oninput="edAutoSave();edUpdateStats();edAutoResize(this)"></textarea>
+    </div>
+
+    <div class="ed-statusbar">
+      <span class="ed-stats" id="ed-stats">0 words · ~0 min read</span>
+      <span class="ed-autosave" id="ed-autosave">✓ DRAFT SAVED</span>
+      <button class="ed-next" id="ed-next-btn" onclick="goToStep2()">NEXT ▶</button>
+    </div>
+  </div>
+  <div id="ed-step2" class="hidden">
+    <div class="ed-preview-pane">
+      <div class="ed-preview-label">▶ PREVIEW</div>
+      <div class="ed-preview-title" id="prev-title"></div>
+      <div class="ed-preview-body" id="prev-body"></div>
+    </div>
+    <div class="ed-config-pane">
+      <div><span class="cfg-label">DATE</span><input class="cfg-input" type="date" id="ed-date"/></div>
+      <div><span class="cfg-label">MOOD</span><div class="mood-grid" id="mood-grid"></div></div>
+      <div>
+        <span class="cfg-label">TAGS (press Enter to add)</span>
+        <div class="tag-input-area">
+          <div class="tag-chips" id="ed-tag-chips"></div>
+          <input class="tag-inp" id="ed-tag-inp" type="text" placeholder="type a tag..." maxlength="24" onkeydown="edTagKeydown(event)"/>
+          <span class="tag-hint">Press ENTER or COMMA to add</span>
+        </div>
+      </div>
+
+      <!-- TL;DR — moved here so you write first, summarize last -->
+      <div class="ed-zone-tldr">
+        <div class="ed-zone-label">
+          ▲ TL;DR
+          <span class="zone-hint">shown at the top of the post — leave blank to hide</span>
+        </div>
+        <textarea class="ed-tldr-input" id="ed-tldr" rows="3"
+                  placeholder="One or two sentences summing up the post..."
+                  oninput="edAutoSave()"></textarea>
+      </div>
+
+      <!-- Key takeaways — moved here too -->
+      <div class="ed-zone-keypoints">
+        <div class="ed-zone-label">
+          ▼ KEY TAKEAWAYS
+          <span class="zone-hint">shown at the bottom — one per line, leave blank to hide</span>
+        </div>
+        <textarea class="ed-keypoints-input" id="ed-keypoints" rows="4"
+                  placeholder="Something worth remembering&#10;Another key idea&#10;A final thought"
+                  oninput="edAutoSave()"></textarea>
+      </div>
+
+      <div class="ed-config-actions">
+        <button class="ed-back" onclick="goToStep1()">◀ BACK</button>
+        <button class="ed-publish" id="ed-publish-btn" onclick="publishPost()">▶ PUBLISH</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="notif"></div>
+
+<!-- ADMIN VIEW (unchanged) -->
+<div id="view-admin" class="view hidden">
+  <div id="adm-gate" class="adm-gate hidden">
+    <div class="adm-card">
+      <div class="adm-card-title">🔒 ADMIN ACCESS</div>
+      <div class="adm-card-sub">Sign in with your Firebase admin account.</div>
+      <input class="adm-inp" id="adm-email" type="email" placeholder="EMAIL" autocomplete="username"
+             onkeydown="if(event.key==='Enter') document.getElementById('adm-gate-pw').focus()"/>
+      <input class="adm-inp" id="adm-gate-pw" type="password" placeholder="PASSWORD" autocomplete="current-password"
+             onkeydown="if(event.key==='Enter') adminLogin()"/>
+      <div class="adm-err" id="adm-gate-err"></div>
+      <div class="adm-loading hidden" id="adm-login-loading">AUTHENTICATING...</div>
+      <button class="adm-btn" onclick="adminLogin()">▶ ENTER</button>
+      <button class="adm-btn adm-btn-sec" onclick="goHome()">✕ CANCEL</button>
+    </div>
+  </div>
+  <div id="adm-panel" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="adm-topbar">
+      <span class="adm-logo">⚙ THE MUSTARD MAN — ADMIN</span>
+      <div class="adm-topbar-right">
+        <span class="adm-user-email" id="adm-user-email"></span>
+        <button class="adm-home" onclick="goHome()">◀ BACK TO BLOG</button>
+        <button class="adm-logout" onclick="adminLogout()">LOGOUT 🔒</button>
+      </div>
+    </div>
+    <div class="adm-tabs">
+      <button class="adm-tab active" id="tab-btn-posts"       onclick="admShowTab('posts')">POSTS</button>
+      <button class="adm-tab"        id="tab-btn-drafts"      onclick="admShowTab('drafts')">DRAFTS</button>
+      <button class="adm-tab"        id="tab-btn-settings"    onclick="admShowTab('settings')">SITE SETTINGS</button>
+    </div>
+    <div class="adm-body">
+      <div id="adm-tab-posts">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+          <div class="adm-section-title" style="margin-bottom:0">ALL POSTS</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="adm-export-btn" onclick="admExportJSON()">⬇ EXPORT JSON</button>
+            <button class="adm-new-post-btn" onclick="openEditor()">+ NEW POST</button>
+          </div>
+        </div>
+        <div class="adm-post-list" id="adm-post-list"></div>
+      </div>
+      <div id="adm-tab-drafts" class="hidden">
+        <div class="adm-section-title">DRAFTS</div>
+        <div class="adm-post-list" id="adm-draft-list">Loading...</div>
+      </div>
+      <div id="adm-tab-settings" class="hidden">
+        <div class="adm-section-title">SITE SETTINGS</div>
+        <div class="adm-form">
+          <div class="adm-field"><label>BLOG TITLE</label><input type="text" id="cfg-blog-title"/></div>
+          <div class="adm-field"><label>TAGLINE</label><input type="text" id="cfg-tagline"/></div>
+          <div class="adm-field"><label>PLAYER NAME</label><input type="text" id="cfg-player-name"/></div>
+          <div class="adm-field"><label>BIO</label><textarea id="cfg-player-bio"></textarea></div>
+          <div class="adm-field"><label>STATUS — CURRENT MOOD</label><input type="text" id="cfg-status-mood"/></div>
+          <div class="adm-field"><label>STATUS — NOW PLAYING</label><input type="text" id="cfg-now-playing"/></div>
+          <button class="adm-save-btn" onclick="admSaveSettings()">▶ SAVE CHANGES</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="adm-confirm hidden" id="adm-confirm">
+  <div class="adm-confirm-box">
+    <div class="adm-confirm-msg" id="adm-confirm-msg">Are you sure?</div>
+    <div class="adm-confirm-btns">
+      <button class="adm-confirm-yes" id="adm-confirm-yes">YES, DELETE</button>
+      <button class="adm-confirm-no" onclick="document.getElementById('adm-confirm').classList.add('hidden')">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp }                          from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, doc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+const FIREBASE_CONFIG = {
+  apiKey:            'AIzaSyDlz0JaaZ83vrnT5Ack776aJHYuA3tWT_E',
+  authDomain:        'the-mustard-man.firebaseapp.com',
+  projectId:         'the-mustard-man',
+  storageBucket:     'the-mustard-man.firebasestorage.app',
+  messagingSenderId: '929887042937',
+  appId:             '1:929887042937:web:5578a1639e8dc4b591c3a8'
+};
+
+const app=initializeApp(FIREBASE_CONFIG), db=getFirestore(app), auth=getAuth(app);
+let storage=null;
+
+const MOODS=['🎮','☕','🌧️','🔥','🌙','😤','✨','🤔','🎵','😌'];
+
+const DEFAULT_POSTS=[
+  {id:'post-1',slug:'the-first-level-begins',entryNum:1,title:'The First Level Begins',
+   body:`Every game has a start screen. You know the one — the title fades in, a synth chord hums, and the cursor blinks. Then you press START and suddenly the world exists. Well, this is mine.
+
+I've been meaning to write somewhere for a long time. Not a polished, curated feed. Just words. Daily ones. The Mustard Man is that place.
+
+Why "The Mustard Man"? I was eating a sandwich, the mustard went everywhere, and I thought — yeah, that's life. A little sharp, a little yellow, occasionally getting on your shirt at the worst time.
+
+So here we are. Level 1. No tutorial. Let's go.`,
+   date:'2025-02-19',mood:'🎮',tags:['beginnings','life','meta']},
+  {id:'post-2',slug:'on-sleeping-in',entryNum:2,title:'On Sleeping In And Feeling Fine About It',
+   body:`I slept until 9:30 today. No alarm. No guilt. Just the warm specific darkness behind closed eyelids and a dream about a city that didn't exist.
+
+The hustle-culture part of my brain immediately started its speech about lost morning hours. I told it to pipe down.
+
+Rest is not the enemy of productivity. Rest is the save point. You don't skip save points. Every decent gamer knows this. You hit the checkpoint, you breathe, and then you run back into the fire.
+
+I made coffee. It was perfect. The day began at 9:37, and that was exactly when it was supposed to begin.`,
+   date:'2025-02-20',mood:'☕',tags:['life','morning','rest']}
+];
+
+const DEFAULT_SETTINGS={blogTitle:'THE MUSTARD MAN',tagline:'LIFE & THOUGHTS — EST. 2025',
+  playerName:'THE MUSTARD MAN',playerBio:'Just a person with thoughts,\na keyboard, and questionable\ncondiment habits.',
+  statusMood:'MUSTARD & READY',nowPlaying:'Lo-fi beats'};
+
+let posts=[],settings={...DEFAULT_SETTINGS},currentUser=null,adminAuthed=false,_unsubPosts=null,searchQuery='';
+
+async function loadSettingsFromFirestore(){
+  try{const snap=await getDoc(doc(db,'settings','main'));settings=snap.exists()?{...DEFAULT_SETTINGS,...snap.data()}:{...DEFAULT_SETTINGS};}
+  catch(e){settings={...DEFAULT_SETTINGS};}
+  applySettings();
+}
+
+function startPostsListener(){
+  if(_unsubPosts)_unsubPosts();
+  const q=query(collection(db,'posts'),orderBy('createdAt','desc'));
+  _unsubPosts=onSnapshot(q,snap=>{
+    posts=snap.docs.map(d=>({...d.data(),id:d.id}));
+    if(!document.getElementById('view-home').classList.contains('hidden'))renderHome();
+    if(!document.getElementById('view-admin').classList.contains('hidden')&&adminAuthed)admRenderPosts();
+  },()=>showNotif('⚠ LOST CONNECTION TO DATABASE'));
+}
+
+async function seedDefaultPostsIfEmpty(){
+  try{const snap=await getDocs(collection(db,'posts'));if(!snap.empty)return;
+    for(const p of DEFAULT_POSTS)await setDoc(doc(db,'posts',p.id),{...p,createdAt:serverTimestamp()});
+    showNotif('★ BLOG INITIALIZED!');
+  }catch(e){}
+}
+
+function applySettings(){
+  const q=id=>document.getElementById(id);
+  if(q('dyn-blog-title'))q('dyn-blog-title').textContent=settings.blogTitle.toUpperCase();
+  if(q('dyn-tagline'))q('dyn-tagline').textContent=settings.tagline;
+  if(q('dyn-tagline2'))q('dyn-tagline2').textContent='Short essays on life, work, and side quests worth leveling up.';
+  if(q('dyn-player-name'))q('dyn-player-name').textContent=settings.playerName;
+  if(q('dyn-player-bio'))q('dyn-player-bio').innerHTML=settings.playerBio.replace(/\n/g,'<br/>');
+  if(q('bio-name'))q('bio-name').textContent=settings.playerName;
+  if(q('bio-desc'))q('bio-desc').textContent=settings.playerBio.replace(/\n/g,' ');
+  document.title=settings.blogTitle;
+}
+
+onAuthStateChanged(auth,async user=>{
+  currentUser=user;adminAuthed=!!user;updateWriteControls();
+  if(user){await seedDefaultPostsIfEmpty();if(!document.getElementById('view-admin').classList.contains('hidden'))renderAdminView();}
+  else{if(!document.getElementById('view-admin').classList.contains('hidden'))renderAdminView();}
+});
+
+async function adminLogin(){
+  const email=document.getElementById('adm-email').value.trim(),pw=document.getElementById('adm-gate-pw').value;
+  const errEl=document.getElementById('adm-gate-err'),loadEl=document.getElementById('adm-login-loading');
+  errEl.textContent='';loadEl.classList.remove('hidden');
+  try{await signInWithEmailAndPassword(auth,email,pw);}
+  catch(e){loadEl.classList.add('hidden');errEl.textContent='⚠ '+firebaseAuthError(e.code);
+    const pwEl=document.getElementById('adm-gate-pw');pwEl.classList.add('adm-inp-err');
+    setTimeout(()=>pwEl.classList.remove('adm-inp-err'),400);pwEl.value='';pwEl.focus();}
+}
+function firebaseAuthError(code){
+  return({'auth/wrong-password':'WRONG PASSWORD','auth/invalid-credential':'WRONG EMAIL OR PASSWORD',
+    'auth/user-not-found':'NO ACCOUNT FOUND','auth/invalid-email':'INVALID EMAIL FORMAT',
+    'auth/too-many-requests':'TOO MANY ATTEMPTS'}[code]||'SIGN-IN FAILED');
+}
+async function adminLogout(){await signOut(auth);goHome();}
+
+function updateWriteControls(){
+  const navNew=document.getElementById('nav-new-post'),postNew=document.getElementById('post-new-btn'),newCard=document.querySelector('.new-card');
+  if(navNew)navNew.classList.toggle('hidden',!adminAuthed);
+  if(postNew)postNew.classList.toggle('hidden',!adminAuthed);
+  if(newCard)newCard.classList.toggle('hidden',!adminAuthed);
+}
+
+let _admTab='posts';
+function renderAdminView(){
+  const gate=document.getElementById('adm-gate'),panel=document.getElementById('adm-panel');
+  if(!adminAuthed){
+    gate.classList.remove('hidden');panel.classList.add('hidden');
+    document.getElementById('adm-email').value='';document.getElementById('adm-gate-pw').value='';
+    document.getElementById('adm-gate-err').textContent='';document.getElementById('adm-login-loading').classList.add('hidden');
+    setTimeout(()=>document.getElementById('adm-email').focus(),80);
+  }else{
+    gate.classList.add('hidden');panel.classList.remove('hidden');panel.style.display='flex';
+    const emailEl=document.getElementById('adm-user-email');if(emailEl)emailEl.textContent=currentUser?currentUser.email:'';
+    admShowTab(_admTab);admRenderPosts();admPopulateSettings();
+  }
+}
+function admShowTab(name){
+  _admTab=name;
+  ['posts','drafts','settings'].forEach(t=>{
+    document.getElementById('adm-tab-'+t).classList.toggle('hidden',t!==name);
+    document.getElementById('tab-btn-'+t).classList.toggle('active',t===name);
+  });
+  if(name==='posts')admRenderPosts();
+  if(name==='drafts')admRenderDrafts();
+  if(name==='settings')admPopulateSettings();
+}
+async function admRenderDrafts(){
+  const el=document.getElementById('adm-draft-list');
+  if(!el)return;el.textContent='LOADING...';
+  try{
+    const snap=await getDocs(query(collection(db,'drafts'),orderBy('updatedAt','desc')));
+    const tabBtn=document.getElementById('tab-btn-drafts');if(tabBtn)tabBtn.textContent=`DRAFTS (${snap.size})`;
+    el.innerHTML=snap.size?snap.docs.map(d=>{
+      const dr=d.data(),t=(dr.title||'').trim()||'(untitled)';
+      const when=dr.updatedAt?.toDate?.().toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})||'—';
+      return `<div class="adm-post-item"><div class="adm-pi-info"><div class="adm-pi-title">${t}</div><div class="adm-pi-meta">saved ${when}</div></div><div class="adm-pi-btns"><button class="adm-edit-btn" onclick="openDraftEditor('${d.id}')">RESUME</button><button class="adm-del-btn" onclick="admDeleteDraft('${d.id}','${t.replace(/'/g,"\\'")}')">DEL</button></div></div>`;
+    }).join('')
+    :'<p style="font-size:8px;color:var(--gy)">No drafts. Start writing and it\'ll save here automatically.</p>';
+  }catch(e){el.textContent='⚠ ERROR LOADING DRAFTS';}
+}
+async function admDeleteDraft(id,title){
+  if(!confirm(`Delete draft: ${title}?`))return;
+  try{await deleteDoc(doc(db,'drafts',id));admRenderDrafts();showNotif('✓ DRAFT DELETED');}
+  catch(e){showNotif('⚠ DELETE FAILED');}
+}
+function admRenderPosts(){
+  const sorted=[...posts].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('adm-post-list').innerHTML=sorted.length
+    ?sorted.map(p=>`<div class="adm-post-item"><div class="adm-pi-info"><div class="adm-pi-title">${p.title}</div><div class="adm-pi-meta">${p.date} · ${p.mood||'🎮'} · ${(p.tags||[]).join(', ')||'no tags'}</div></div><div class="adm-pi-btns"><button class="adm-edit-btn" onclick="admEditPost('${p.id}')">EDIT</button><button class="adm-del-btn" onclick="admConfirmDelete('${p.id}','${p.title.replace(/'/g,"\\'")}')">DEL</button></div></div>`).join('')
+    :'<p style="font-size:8px;color:var(--gy)">No posts yet.</p>';
+}
+function admEditPost(id){const p=posts.find(x=>x.id===id);if(!p)return;openEditor(p);}
+function admConfirmDelete(id,title){
+  const dlg=document.getElementById('adm-confirm');
+  document.getElementById('adm-confirm-msg').textContent=`Delete "${title}"? This cannot be undone.`;
+  document.getElementById('adm-confirm-yes').onclick=async()=>{
+    try{await deleteDoc(doc(db,'posts',id));dlg.classList.add('hidden');showNotif('POST DELETED.');}
+    catch(e){dlg.classList.add('hidden');showNotif('⚠ DELETE FAILED');}
+  };
+  dlg.classList.remove('hidden');
+}
+function admPopulateSettings(){
+  document.getElementById('cfg-blog-title').value=settings.blogTitle;
+  document.getElementById('cfg-tagline').value=settings.tagline;
+  document.getElementById('cfg-player-name').value=settings.playerName;
+  document.getElementById('cfg-player-bio').value=settings.playerBio;
+  document.getElementById('cfg-status-mood').value=settings.statusMood;
+  document.getElementById('cfg-now-playing').value=settings.nowPlaying;
+}
+async function admSaveSettings(){
+  settings.blogTitle=document.getElementById('cfg-blog-title').value.trim()||DEFAULT_SETTINGS.blogTitle;
+  settings.tagline=document.getElementById('cfg-tagline').value.trim()||DEFAULT_SETTINGS.tagline;
+  settings.playerName=document.getElementById('cfg-player-name').value.trim()||DEFAULT_SETTINGS.playerName;
+  settings.playerBio=document.getElementById('cfg-player-bio').value||DEFAULT_SETTINGS.playerBio;
+  settings.statusMood=document.getElementById('cfg-status-mood').value.trim()||DEFAULT_SETTINGS.statusMood;
+  settings.nowPlaying=document.getElementById('cfg-now-playing').value.trim()||DEFAULT_SETTINGS.nowPlaying;
+  try{await setDoc(doc(db,'settings','main'),settings);applySettings();showNotif('✓ SETTINGS SAVED!');}
+  catch(e){showNotif('⚠ SAVE FAILED — CHECK CONNECTION');}
+}
+
+let _skipHash=false;
+function goHome(){_skipHash=true;location.hash='';showView('home');clearSearch();renderHome();}
+function goPost(slug){_skipHash=true;location.hash='post/'+slug;clearSearch();showView('post');renderPost(slug);window.scrollTo(0,0);}
+function showView(name){
+  ['home','post','editor','admin'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',v!==name));
+  if(name==='post'){window.addEventListener('scroll',updateReadProgress);updateReadProgress();}
+  else{window.removeEventListener('scroll',updateReadProgress);document.getElementById('read-progress').style.width='0%';}
+  // starfield is paused while reading (battery/focus) and whenever the OS asks for reduced motion
+  window._starfieldPaused=(name==='post')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+window.addEventListener('hashchange',()=>{if(_skipHash){_skipHash=false;return;}routeFromHash();});
+function routeFromHash(){
+  const h=location.hash;
+  if(h.startsWith('#post/')){showView('post');renderPost(h.slice(6));window.scrollTo(0,0);}
+  else if(h==='#admin'){showView('admin');renderAdminView();}
+  else{showView('home');renderHome();}
+}
+function goAdmin(){_skipHash=true;location.hash='admin';showView('admin');renderAdminView();window.scrollTo(0,0);}
+
+function updateReadProgress(){
+  const body=document.getElementById('pp-body'),bar=document.getElementById('read-progress');
+  if(!body||!bar)return;
+  const pct=Math.min(100,Math.max(0,-body.getBoundingClientRect().top/body.offsetHeight*100));
+  bar.style.width=pct+'%';
+}
+
+function parseMarkdown(raw){
+  const IMG_PH='\x00IMG\x00',imgMap=[];
+  const withoutImgs=raw.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(_,alt,url)=>{imgMap.push(`<img src="${url}" alt="${alt}" class="post-img"/>`);return IMG_PH+(imgMap.length-1)+'\x00';});
+  const esc=withoutImgs.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const lines=esc.split('\n');let out=[],para=[],inList=false;
+  const flushPara=()=>{if(!para.length)return;out.push(`<p>${para.join('<br/>')}</p>`);para=[];};
+  const flushList=()=>{if(inList){out.push('</ul>');inList=false;}};
+  const restoreImgs=t=>t.replace(/\x00IMG\x00(\d+)\x00/g,(_,i)=>imgMap[+i]||'');
+  const inline=t=>restoreImgs(t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/`(.+?)`/g,'<code>$1</code>'));
+  for(const line of lines){
+    if(/^## /.test(line)){flushPara();flushList();out.push(`<h2 id="h-${slugify(line.slice(3))}">${inline(line.slice(3))}</h2>`);}
+    else if(/^> /.test(line)){flushPara();flushList();out.push(`<blockquote>${inline(line.slice(2))}</blockquote>`);}
+    else if(/^- /.test(line)){flushPara();if(!inList){out.push('<ul>');inList=true;}out.push(`<li>${inline(line.slice(2))}</li>`);}
+    else if(/^---+$/.test(line.trim())){flushPara();flushList();out.push('<hr/>');}
+    else if(line.trim()===''){flushList();flushPara();}
+    else{if(inList)flushList();para.push(inline(line));}
+  }
+  flushList();flushPara();
+  return out.join('\n').replace(/\x00IMG\x00(\d+)\x00/g,(_,i)=>imgMap[+i]||'');
+}
+
+function renderHome(){renderCards();renderSidebar();applySettings();resetMetaTags();}
+
+function renderCards(){
+  const list=document.getElementById('posts-list');
+  let sorted=[...posts].sort((a,b)=>b.date.localeCompare(a.date));
+  list.innerHTML='';
+  if(searchQuery){
+    const q=searchQuery.toLowerCase();
+    sorted=sorted.filter(p=>p.title.toLowerCase().includes(q)||p.body.toLowerCase().includes(q)||(p.tags||[]).join(' ').toLowerCase().includes(q));
+    const label=document.createElement('div');label.className='search-label';
+    label.textContent=sorted.length+' RESULT'+(sorted.length!==1?'S':'')+' FOR: '+searchQuery.toUpperCase();
+    list.appendChild(label);
+  }
+  if(!sorted.length&&!searchQuery){list.innerHTML='<p style="font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--gy);text-align:center;padding:40px 0">NO POSTS YET.</p>';return;}
+  if(!sorted.length&&searchQuery){const n=document.createElement('p');n.style.cssText='font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--gy);text-align:center;padding:40px 0';n.textContent='NO RESULTS FOUND.';list.appendChild(n);return;}
+
+  const cardHtml=(p,featured=false)=>{
+    const wc=p.body.trim().split(/\s+/).length,mins=Math.max(1,Math.round(wc/200));
+    const cat=(p.tags&&p.tags[0])?p.tags[0].toUpperCase():'ENTRY';
+    const excerpt=p.body.split(/\n\n/)[0].replace(/\*\*|__|\*|_|`/g,'').slice(0,featured?220:140);
+    const tagHtml=(p.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+    return `
+      <article class="card${featured?' featured-card':''}" onclick="goPost('${p.slug}')">
+        <div class="card-meta">
+          <span class="c-date">${p.date}</span>
+          <span class="c-cat">${cat}</span>
+          <span class="c-read">~${mins} MIN</span>
+          <span class="c-mood">${p.mood||'🎮'}</span>
+        </div>
+        <div class="card-title">${p.title}</div>
+        <div class="card-excerpt">${excerpt}${p.body.length>(featured?220:140)?'…':''}</div>
+        ${tagHtml?`<div class="card-tags">${tagHtml}</div>`:''}
+      </article>`;
+  };
+
+  const [featured,...rest]=sorted;
+  if(featured)list.insertAdjacentHTML('beforeend',cardHtml(featured,true));
+
+  const grid=document.createElement('div');
+  grid.className='posts-grid';
+  grid.innerHTML=rest.map(p=>cardHtml(p,false)).join('');
+  if(adminAuthed)grid.insertAdjacentHTML('beforeend','<div class="new-card" onclick="openEditor()"><span>[ + INSERT NEW ENTRY ]</span></div>');
+  list.appendChild(grid);
+}
+
+function renderSidebar(){
+  const totalWords=posts.reduce((sum,p)=>sum+p.body.trim().split(/\s+/).length,0);
+  document.getElementById('stat-posts').textContent=posts.length;
+  document.getElementById('dyn-player-bio').innerHTML=`${settings.playerBio.replace(/\n/g,'<br/>')}<br/><br/>~${Math.round(totalWords/10)*10} WORDS WRITTEN`;
+
+  const last=posts.length?[...posts].sort((a,b)=>b.date.localeCompare(a.date))[0]:null;
+  const latestEl=document.getElementById('latest-announcement');
+  if(latestEl){
+    latestEl.innerHTML=last
+      ?`NOW READING: <a class="latest-link" href="#post/${last.slug}" onclick="goPost('${last.slug}');return false">${last.title.toUpperCase()}</a>`
+      :'NOW READING: NO POSTS YET';
+  }
+
+  const top3=[...posts].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  document.getElementById('hiscore-list').innerHTML=top3.map(p=>`<li><span class="hs-p">${p.title.slice(0,20)}${p.title.length>20?'…':''}</span><span class="hs-s">${p.date.slice(5)}</span></li>`).join('');
+}
+
+function renderPost(slug){
+  const p=posts.find(x=>x.slug===slug);if(!p){goHome();return;}
+  const wc=p.body.trim().split(/\s+/).length,mins=Math.max(1,Math.round(wc/200));
+  const cat=(p.tags&&p.tags[0])?p.tags[0].toUpperCase():'ENTRY';
+
+  document.getElementById('pp-category').textContent=cat;
+  const chronoNum=[...posts].sort((a,b)=>a.date.localeCompare(b.date)).findIndex(x=>x.slug===slug)+1;
+  const dispNum=chronoNum>0?chronoNum:(p.entryNum||1);
+  document.getElementById('pp-kicker').textContent=`ENTRY #${String(dispNum).padStart(3,'0')} · LVL ${Math.floor(dispNum/5)+1}`;
+  document.getElementById('pp-title').textContent=p.title;
+
+  // XP bar
+  document.getElementById('xp-date').textContent=p.date;
+  document.getElementById('xp-words').textContent=wc;
+  document.getElementById('xp-read').textContent='~'+mins+' MIN';
+  document.getElementById('xp-mood').textContent=p.mood||'🎮';
+
+  // tags — clickable, feeds into the existing search so readers can browse by tag
+  document.getElementById('pp-tags').innerHTML=(p.tags||[]).map(t=>`<span class="hero-tag" style="cursor:pointer" onclick="filterByTag('${t.replace(/'/g,"\\'")}')" title="Browse posts tagged ${t}">${t}</span>`).join('');
+
+  // TL;DR — only show if the author wrote one
+  const tldrBox=document.querySelector('.coin-tldr');
+  if(p.tldr&&p.tldr.trim()){document.getElementById('pp-tldr-text').textContent=p.tldr.trim();tldrBox.classList.remove('hidden');}
+  else{tldrBox.classList.add('hidden');}
+
+  // body
+  document.getElementById('pp-body').innerHTML=parseMarkdown(p.body);
+
+  // TOC — hide the whole box rather than show an empty placeholder when there are no headings
+  const headings=document.getElementById('pp-body').querySelectorAll('h2');
+  const tocBox=document.getElementById('toc-box');
+  if(headings.length){
+    document.getElementById('pp-toc').innerHTML=Array.from(headings).map(h=>`<li><a href="#${h.id}" onclick="smoothScrollTo('${h.id}');return false">${h.textContent}</a></li>`).join('');
+    tocBox.classList.remove('hidden');
+  }else{
+    tocBox.classList.add('hidden');
+  }
+
+  // LEVEL COMPLETE: only show if the author wrote keypoints
+  const lcBox=document.getElementById('pp-achievements');
+  const savedPoints=p.keypoints?p.keypoints.split('\n').map(s=>s.replace(/^[-*•]\s*/,'').trim()).filter(s=>s.length>0):[];
+  if(savedPoints.length){
+    document.getElementById('pp-takeaways').innerHTML=savedPoints.map(s=>`<li class="lc-item"><span class="lc-check">✓</span><span>${s}${!s.endsWith('.')?'.':''}</span></li>`).join('');
+    lcBox.classList.remove('hidden');
+  }else{
+    lcBox.classList.add('hidden');
+  }
+
+  // related
+  const myTags=new Set(p.tags||[]);
+  const related=posts.filter(x=>x.slug!==slug&&(x.tags||[]).some(t=>myTags.has(t))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  const relEl=document.getElementById('pp-related');
+  relEl.innerHTML=related.length?`<div class="related-label">MORE LIKE THIS</div><div class="related-list">${related.map(r=>`<div class="related-item" onclick="goPost('${r.slug}')"><span class="related-title">${r.title}</span><span class="related-date">${r.date.slice(5)}</span></div>`).join('')}</div>`:'';
+
+  // nav
+  const sorted=[...posts].sort((a,b)=>b.date.localeCompare(a.date));
+  const idx=sorted.findIndex(x=>x.slug===slug),prev=sorted[idx+1],next=sorted[idx-1];
+  document.getElementById('pp-nav').innerHTML=`
+    <button class="pnav-btn${prev?'':' disabled'}" onclick="${prev?`goPost('${prev.slug}')`:'void 0'}">
+      <span class="pnav-label">◀ PREV</span>${prev?prev.title.slice(0,28)+(prev.title.length>28?'…':''):'FIRST POST'}
+    </button>
+    <button class="pnav-btn${next?'':' disabled'}" onclick="${next?`goPost('${next.slug}')`:'void 0'}">
+      <span class="pnav-label">NEXT ▶</span>${next?next.title.slice(0,28)+(next.title.length>28?'…':''):'LATEST POST'}
+    </button>`;
+
+  document.title=p.title+' — The Mustard Man';
+  updateMetaTags(p);
+}
+
+function smoothScrollTo(id){const el=document.getElementById(id);if(!el)return;window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'});}
+
+let edTags=[],edMood='🎮',edEditingId=null,edDraftId=null,_edFromAdmin=false,_autoST;
+const EDITOR_TEMPLATES={
+  quick:{body:'> What happened?\n\n\n> What did it make you think?\n\n\n> One line to end on.\n\n'},
+  story:{body:'> Set the scene.\n\n\n> What went wrong, or what surprised you?\n\n\n> What did you take from it?\n\n'},
+  list:{title:'N things about ',body:'## First thing\n\n\n## Second thing\n\n\n## Third thing\n\n'}
+};
+function startWithTemplate(kind){
+  const bodyEl=document.getElementById('ed-body'),titleEl=document.getElementById('ed-title');
+  const tpl=EDITOR_TEMPLATES[kind];
+  if(tpl){bodyEl.value=tpl.body;if(tpl.title)titleEl.value=tpl.title;}
+  goToStep1();
+  edUpdateStats();edAutoResize(bodyEl);
+  if(tpl&&tpl.title){titleEl.focus();titleEl.selectionStart=titleEl.selectionEnd=titleEl.value.length;}
+  else bodyEl.focus();
+}
+function openEditor(post){
+  if(!adminAuthed){showNotif('⚠ ADMIN ACCESS REQUIRED');goAdmin();return;}
+  edEditingId=post?post.id:null;edDraftId=null;_edFromAdmin=!document.getElementById('view-admin').classList.contains('hidden');
+  showView('editor');
+  if(post){document.getElementById('ed-step-label').textContent='EDIT POST · STEP 1 OF 2';document.getElementById('ed-publish-btn').textContent='▶ UPDATE POST';}
+  else{document.getElementById('ed-step-label').textContent='STEP 1 OF 2 · WRITE';document.getElementById('ed-publish-btn').textContent='▶ PUBLISH';}
+  edMood=post?(post.mood||'🎮'):'🎮';edTags=post?[...(post.tags||[])]:[];
+  document.getElementById('ed-date').value=post?post.date:new Date().toISOString().split('T')[0];
+  document.getElementById('mood-grid').innerHTML=MOODS.map(m=>`<span class="mood-opt${m===edMood?' selected':''}" onclick="selectMood('${m}')">${m}</span>`).join('');
+  const bodyEl=document.getElementById('ed-body');
+  document.getElementById('ed-title').value='';bodyEl.value='';bodyEl.style.height='';document.getElementById('ed-tldr').value='';document.getElementById('ed-keypoints').value='';
+  if(post){document.getElementById('ed-title').value=post.title;bodyEl.value=post.body;document.getElementById('ed-tldr').value=post.tldr||'';document.getElementById('ed-keypoints').value=post.keypoints||'';renderTagChips();setTimeout(()=>edAutoResize(bodyEl),0);goToStep1();}
+  else{renderTagChips();goToStep0();}
+  edUpdateStats();
+}
+async function openDraftEditor(draftId){
+  if(!adminAuthed){showNotif('⚠ ADMIN ACCESS REQUIRED');goAdmin();return;}
+  try{
+    const snap=await getDoc(doc(db,'drafts',draftId));
+    if(!snap.exists()){showNotif('⚠ DRAFT NOT FOUND');return;}
+    const d=snap.data();
+    edEditingId=null;edDraftId=draftId;_edFromAdmin=!document.getElementById('view-admin').classList.contains('hidden');
+    showView('editor');
+    document.getElementById('ed-step-label').textContent='STEP 1 OF 2 · WRITE';document.getElementById('ed-publish-btn').textContent='▶ PUBLISH';
+    edMood=d.mood||'🎮';edTags=[...(d.tags||[])];
+    document.getElementById('ed-date').value=d.date||new Date().toISOString().split('T')[0];
+    document.getElementById('mood-grid').innerHTML=MOODS.map(m=>`<span class="mood-opt${m===edMood?' selected':''}" onclick="selectMood('${m}')">${m}</span>`).join('');
+    const bodyEl=document.getElementById('ed-body');
+    document.getElementById('ed-title').value=d.title||'';bodyEl.value=d.body||'';bodyEl.style.height='';
+    document.getElementById('ed-tldr').value=d.tldr||'';document.getElementById('ed-keypoints').value=d.keypoints||'';
+    renderTagChips();setTimeout(()=>edAutoResize(bodyEl),0);
+    goToStep1();edUpdateStats();
+  }catch(e){showNotif('⚠ FAILED TO LOAD DRAFT');}
+}
+function closeEditor(){if(_edFromAdmin){_edFromAdmin=false;edEditingId=null;goAdmin();}else{showView('home');renderHome();document.title='The Mustard Man';}}
+function goToStep0(){document.getElementById('ed-step0').classList.remove('hidden');document.getElementById('ed-step1').classList.add('hidden');document.getElementById('ed-step2').classList.add('hidden');document.getElementById('ed-step-label').textContent='PICK A STARTING POINT';document.getElementById('dot1').classList.remove('active');document.getElementById('dot2').classList.remove('active');}
+function goToStep1(){document.getElementById('ed-step0').classList.add('hidden');document.getElementById('ed-step1').classList.remove('hidden');document.getElementById('ed-step2').classList.add('hidden');document.getElementById('ed-step-label').textContent='STEP 1 OF 2 · WRITE';document.getElementById('dot1').classList.add('active');document.getElementById('dot2').classList.remove('active');}
+function goToStep2(){
+  const titleEl=document.getElementById('ed-title'),bodyEl=document.getElementById('ed-body');
+  const title=titleEl.value.trim(),body=bodyEl.value.trim();
+  if(!title||!body){if(!title){titleEl.classList.add('ed-title-error');titleEl.focus();}else{bodyEl.classList.add('ed-field-error');bodyEl.focus();}showNotif(!title?'⚠ ADD A TITLE':'⚠ WRITE SOMETHING');return;}
+  titleEl.classList.remove('ed-title-error');bodyEl.classList.remove('ed-field-error');
+  document.getElementById('ed-step1').classList.add('hidden');document.getElementById('ed-step2').classList.remove('hidden');
+  document.getElementById('ed-step-label').textContent='STEP 2 OF 2 · CONFIGURE';
+  document.getElementById('dot1').classList.remove('active');document.getElementById('dot2').classList.add('active');
+  document.getElementById('prev-title').textContent=title;document.getElementById('prev-body').innerHTML=parseMarkdown(body);
+}
+function selectMood(m){edMood=m;document.querySelectorAll('.mood-opt').forEach(el=>el.classList.toggle('selected',el.textContent===m));}
+function renderTagChips(){document.getElementById('ed-tag-chips').innerHTML=edTags.map(t=>`<span class="tchip">${t}<button type="button" onclick="removeTag('${t}')">×</button></span>`).join('');}
+function removeTag(t){edTags=edTags.filter(x=>x!==t);renderTagChips();}
+function edTagKeydown(e){if(e.key==='Enter'||e.key===','){e.preventDefault();const val=e.target.value.trim().replace(/,/g,'').toLowerCase();if(val&&!edTags.includes(val)&&edTags.length<8){edTags.push(val);renderTagChips();}e.target.value='';}}
+function edInsert(before,after){const ta=document.getElementById('ed-body'),s=ta.selectionStart,e2=ta.selectionEnd,sel=ta.value.slice(s,e2);ta.value=ta.value.slice(0,s)+before+sel+after+ta.value.slice(e2);ta.focus();ta.selectionStart=s+before.length;ta.selectionEnd=s+before.length+sel.length;edAutoSave();edUpdateStats();}
+function edInsertLine(prefix){const ta=document.getElementById('ed-body'),s=ta.selectionStart,ls=ta.value.lastIndexOf('\n',s-1)+1,ins='\n'+prefix;ta.value=ta.value.slice(0,ls)+ins+ta.value.slice(ls);const np=ls+ins.length;ta.focus();ta.selectionStart=ta.selectionEnd=np;edAutoSave();edUpdateStats();}
+function edAutoResize(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';}
+function edUpdateStats(){const body=document.getElementById('ed-body').value.trim();const words=body?body.split(/\s+/).length:0,mins=Math.max(1,Math.round(words/200));document.getElementById('ed-stats').textContent=`${words} words · ~${mins} min read`;const title=document.getElementById('ed-title').value.trim();if(title)document.getElementById('ed-title').classList.remove('ed-title-error');if(body)document.getElementById('ed-body').classList.remove('ed-field-error');}
+function edAutoSave(){clearTimeout(_autoST);document.getElementById('ed-autosave').classList.remove('show');_autoST=setTimeout(edSaveDraftToFirestore,1200);}
+async function edSaveDraftToFirestore(){
+  if(!adminAuthed||!currentUser||edEditingId)return; // don't create drafts while editing an already-published post
+  const title=document.getElementById('ed-title').value,body=document.getElementById('ed-body').value;
+  if(!title.trim()&&!body.trim())return; // nothing worth saving yet
+  const data={title,body,tldr:document.getElementById('ed-tldr').value,keypoints:document.getElementById('ed-keypoints').value,
+    tags:[...edTags],mood:edMood,date:document.getElementById('ed-date').value,ownerUid:currentUser.uid,updatedAt:serverTimestamp()};
+  try{
+    if(edDraftId){await updateDoc(doc(db,'drafts',edDraftId),data);}
+    else{const id='draft-'+Date.now().toString(36);await setDoc(doc(db,'drafts',id),{...data,createdAt:serverTimestamp()});edDraftId=id;}
+    document.getElementById('ed-autosave').classList.add('show');
+    setTimeout(()=>document.getElementById('ed-autosave').classList.remove('show'),2000);
+  }catch(e){/* silent — next edit will retry */}
+}
+
+async function publishPost(){
+  if(!adminAuthed){showNotif('⚠ ADMIN ACCESS REQUIRED');return;}
+  const title=document.getElementById('ed-title').value.trim(),body=document.getElementById('ed-body').value.trim();
+  const tldr=document.getElementById('ed-tldr').value.trim();
+  const keypoints=document.getElementById('ed-keypoints').value.trim();
+  const date=document.getElementById('ed-date').value||new Date().toISOString().split('T')[0];
+  if(!title||!body){showNotif('⚠ TITLE AND BODY REQUIRED');return;}
+  const btn=document.getElementById('ed-publish-btn');btn.disabled=true;btn.textContent='...SAVING';
+  try{
+    if(edEditingId){await updateDoc(doc(db,'posts',edEditingId),{title,body,tldr,keypoints,date,mood:edMood,tags:[...edTags]});showNotif('✓ POST UPDATED!');}
+    else{const slug=slugify(title)+'-'+Date.now().toString(36),id='post-'+Date.now().toString(36),num=posts.length+1;
+      const newPost={id,slug,entryNum:num,title,body,tldr,keypoints,date,mood:edMood,tags:[...edTags],createdAt:serverTimestamp()};
+      await setDoc(doc(db,'posts',id),newPost);
+      if(edDraftId)deleteDoc(doc(db,'drafts',edDraftId)).catch(()=>{});
+      showNotif('★ POST PUBLISHED!');}
+    const fromAdmin=_edFromAdmin,savedSlug=edEditingId?(posts.find(x=>x.id===edEditingId)||{}).slug:null;
+    document.getElementById('ed-title').value='';document.getElementById('ed-body').value='';document.getElementById('ed-tldr').value='';document.getElementById('ed-keypoints').value='';
+    edTags=[];edMood='🎮';edEditingId=null;edDraftId=null;_edFromAdmin=false;btn.disabled=false;
+    if(fromAdmin){goAdmin();}else if(savedSlug){goPost(savedSlug);}else{goHome();}
+  }catch(e){showNotif('⚠ SAVE FAILED — '+(e.code||e.message));btn.disabled=false;btn.textContent=edEditingId?'▶ UPDATE POST':'▶ PUBLISH';}
+}
+
+function stripMarkdown(t){return t.replace(/!\[[^\]]*\]\([^)]+\)/g,'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/\*(.+?)\*/g,'$1').replace(/`(.+?)`/g,'$1').replace(/^#{1,6}\s+/gm,'').replace(/^>\s+/gm,'').replace(/^-\s+/gm,'').replace(/---+/g,'').replace(/\s+/g,' ').trim();}
+function setMeta(id,attr,val){const el=document.getElementById(id);if(el)el.setAttribute(attr,val);}
+function updateMetaTags(post){const title=post.title+' — '+settings.blogTitle,desc=stripMarkdown(post.body).slice(0,160),url=location.href;setMeta('og-title','content',title);setMeta('og-desc','content',desc);setMeta('og-url','content',url);setMeta('og-type','content','article');setMeta('tw-title','content',title);setMeta('tw-desc','content',desc);setMeta('meta-desc','content',desc);}
+function resetMetaTags(){const title=settings.blogTitle,desc='A personal blog about life, thoughts, and questionable condiment habits.';setMeta('og-title','content',title);setMeta('og-desc','content',desc);setMeta('og-url','content',location.href);setMeta('og-type','content','website');setMeta('tw-title','content',title);setMeta('tw-desc','content',desc);setMeta('meta-desc','content',desc);}
+
+function performSearch(q){searchQuery=q.trim();const cb=document.getElementById('nav-search-clear');if(cb)cb.style.opacity=searchQuery?'1':'0.3';if(!document.getElementById('view-home').classList.contains('hidden'))renderCards();}
+function filterByTag(tag){goHome();setTimeout(()=>{const input=document.getElementById('nav-search-input');if(input)input.value=tag;performSearch(tag);},80);}
+function clearSearch(){searchQuery='';const i=document.getElementById('nav-search-input');if(i)i.value='';const cb=document.getElementById('nav-search-clear');if(cb)cb.style.opacity='0.3';}
+
+function admExportJSON(){const data={exportedAt:new Date().toISOString(),settings,posts};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`mustardman-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);showNotif('✓ BACKUP DOWNLOADED!');}
+function edInsertImage(url){const ta=document.getElementById('ed-body'),s=ta.selectionStart,ins=`![image](${url})\n`;ta.value=ta.value.slice(0,s)+ins+ta.value.slice(s);ta.focus();ta.selectionStart=ta.selectionEnd=s+ins.length;edAutoSave();edUpdateStats();}
+function edInsertImageUrl(){const url=prompt('Enter image URL:');if(url&&url.trim())edInsertImage(url.trim());}
+async function handleImageUpload(input){const file=input.files[0];if(!file)return;input.value='';showNotif('⬆ UPLOADING IMAGE...');try{const{getStorage,ref:sRef,uploadBytes,getDownloadURL}=await import('https://esm.sh/firebase@10/storage');if(!storage)storage=getStorage(app);const path=`images/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;const ref=sRef(storage,path);await uploadBytes(ref,file);const url=await getDownloadURL(ref);edInsertImage(url);showNotif('✓ IMAGE UPLOADED!');}catch(e){showNotif('⚠ UPLOAD FAILED — upgrade to Firebase Blaze plan');}}
+
+function slugify(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function showNotif(msg){const el=document.getElementById('notif');el.textContent=msg;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3000);}
+
+(function(){
+  const cv=document.getElementById('starfield'),ctx=cv.getContext('2d');let stars=[];
+  if(window._starfieldPaused===undefined)window._starfieldPaused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+  function init(){stars=[];for(let i=0;i<110;i++)stars.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()<.3?2:1,b:Math.random(),sp:.2+Math.random()*.4});}
+  function draw(){
+    if(!window._starfieldPaused){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      stars.forEach(s=>{s.b+=.007*s.sp;ctx.fillStyle=`rgba(245,197,24,${.25+.75*Math.abs(Math.sin(s.b))})`;ctx.fillRect(Math.round(s.x),Math.round(s.y),s.r,s.r)});
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',()=>{resize();init();});resize();init();draw();
+})();
+
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='A'||e.key==='a')){e.preventDefault();goAdmin();return;}
+  if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
+  if((e.key==='n'||e.key==='N')&&adminAuthed)openEditor();
+  if(e.key==='Escape'){
+    if(!document.getElementById('view-editor').classList.contains('hidden'))closeEditor();
+    else if(!document.getElementById('view-post').classList.contains('hidden'))goHome();
+    else if(!document.getElementById('view-admin').classList.contains('hidden'))adminLogout();
+  }
+});
+
+window.addEventListener('DOMContentLoaded',async()=>{
+  await loadSettingsFromFirestore();startPostsListener();routeFromHash();
+  if(location.hash===''||location.hash==='#')renderHome();
+});
+
+Object.assign(window,{
+  goHome,goPost,goAdmin,openEditor,openDraftEditor,closeEditor,adminLogin,adminLogout,
+  goToStep0,goToStep1,goToStep2,startWithTemplate,selectMood,renderTagChips,removeTag,edTagKeydown,
+  edInsert,edInsertLine,edAutoSave,edUpdateStats,edAutoResize,edInsertImageUrl,handleImageUpload,
+  publishPost,performSearch,clearSearch,filterByTag,admShowTab,admEditPost,admConfirmDelete,admDeleteDraft,
+  admSaveSettings,admExportJSON,smoothScrollTo
+});
+</script>
+</body>
+</html>
