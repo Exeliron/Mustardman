@@ -71,7 +71,7 @@ body{animation:crt 9s infinite}
 ══════════════════════════════════════════ */
 
 /* ── HOME HERO ──────────────────────────────── */
-.home-hero{padding:42px 18px 34px;border-bottom:var(--px) solid var(--mu);background:linear-gradient(180deg,rgba(245,197,24,.08),rgba(245,197,24,0))}
+.home-hero{padding:42px 18px 34px;background:linear-gradient(180deg,rgba(245,197,24,.08),rgba(245,197,24,0))}
 .home-hero-inner{max-width:1140px;margin:0 auto}
 .hero-kicker{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--mu-muted);letter-spacing:3px;margin-bottom:14px}
 .site-title{font-family:'Press Start 2P',monospace;font-size:clamp(20px,5vw,44px);color:var(--mu);
@@ -96,7 +96,7 @@ body{animation:crt 9s infinite}
   50%{transform:scaleX(.05);background:var(--mu2)}75%{transform:scaleX(.5);background:var(--mu)}100%{transform:scaleX(1);background:var(--mu)}}
 
 /* ── NAV ────────────────────────────────────── */
-nav{background:var(--pan);border-bottom:var(--px) solid var(--mu);
+nav{background:var(--pan);
     padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
 .nav-links{display:flex;flex-wrap:wrap;gap:6px}
 .nav-links a{color:var(--wh);text-decoration:none;font-family:'Pixelify Sans',monospace;font-size:13px;margin:0;padding:5px 10px;
@@ -147,8 +147,8 @@ nav{background:var(--pan);border-bottom:var(--px) solid var(--mu);
 .featured-card{padding:28px}
 .card-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px;align-items:center}
 .c-date{font-family:'Pixelify Sans',monospace;color:var(--mu);font-size:12px}
-.c-cat{font-family:'Pixelify Sans',monospace;color:var(--bl);font-size:12px;
-  border:2px solid var(--bl);padding:2px 7px;background:rgba(0,207,255,.06)}
+.c-cat{font-family:'Pixelify Sans',monospace;font-size:12px;
+  border:2px solid currentColor;padding:2px 7px}
 .c-read{font-family:'Pixelify Sans',monospace;color:var(--gy);font-size:12px}
 .c-mood{font-size:15px;line-height:1}
 .card-title{font-family:'Lora',Georgia,serif;font-size:clamp(20px,2.5vw,30px);color:var(--wh);
@@ -679,7 +679,7 @@ footer{font-family:'Pixelify Sans',monospace;text-align:center;padding:36px 16px
     <div class="xp-bar" id="pp-xp-bar">
       <div class="xp-item"><strong id="xp-date">—</strong>DATE</div>
       <div class="xp-item"><strong id="xp-words">—</strong>WORDS</div>
-      <div class="xp-item"><strong id="xp-read">~1 MIN</strong>READ TIME</div>
+      <div class="xp-item"><strong id="xp-read">1 MIN</strong>READ TIME</div>
       <div class="xp-item"><strong id="xp-mood">🎮</strong>MOOD</div>
     </div>
     <div class="hero-tags" id="pp-tags"></div>
@@ -1197,17 +1197,22 @@ function renderCards(){
   if(!sorted.length&&!searchQuery){list.innerHTML='<p style="font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--gy);text-align:center;padding:40px 0">NO POSTS YET.</p>';return;}
   if(!sorted.length&&searchQuery){const n=document.createElement('p');n.style.cssText='font-family:\'Press Start 2P\',monospace;font-size:8px;color:var(--gy);text-align:center;padding:40px 0';n.textContent='NO RESULTS FOUND.';list.appendChild(n);return;}
 
+  const CAT_PALETTE=['#f5c518','#39ff14','#00cfff','#ff3c38'];
+  const catColor=str=>{let h=0;for(let i=0;i<str.length;i++){h=(h*31+str.charCodeAt(i))>>>0;}return CAT_PALETTE[h%CAT_PALETTE.length];};
+  const hexToRgba=(hex,a)=>{const h=hex.replace('#','');const r=parseInt(h.substring(0,2),16),g=parseInt(h.substring(2,4),16),b=parseInt(h.substring(4,6),16);return `rgba(${r},${g},${b},${a})`;};
+
   const cardHtml=(p,featured=false)=>{
     const wc=p.body.trim().split(/\s+/).length,mins=Math.max(1,Math.round(wc/200));
     const cat=(p.tags&&p.tags[0])?p.tags[0].toUpperCase():'ENTRY';
+    const catCol=catColor(cat);
     const excerpt=p.body.split(/\n\n/)[0].replace(/\*\*|__|\*|_|`/g,'').slice(0,featured?220:140);
     const tagHtml=(p.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
     return `
       <article class="card${featured?' featured-card':''}" onclick="goPost('${p.slug}')">
         <div class="card-meta">
           <span class="c-date">${p.date}</span>
-          <span class="c-cat">${cat}</span>
-          <span class="c-read">~${mins} MIN</span>
+          <span class="c-cat" style="color:${catCol};background:${hexToRgba(catCol,.06)}">${cat}</span>
+          <span class="c-read">${mins} MIN</span>
           <span class="c-mood">${p.mood||'🎮'}</span>
         </div>
         <div class="card-title">${p.title}</div>
@@ -1257,7 +1262,7 @@ function renderPost(slug){
   // XP bar
   document.getElementById('xp-date').textContent=p.date;
   document.getElementById('xp-words').textContent=wc;
-  document.getElementById('xp-read').textContent='~'+mins+' MIN';
+  document.getElementById('xp-read').textContent=mins+' MIN';
   document.getElementById('xp-mood').textContent=p.mood||'🎮';
 
   // tags — clickable, feeds into the existing search so readers can browse by tag
