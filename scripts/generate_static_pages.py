@@ -37,7 +37,7 @@ PROJECT_ID = "the-mustard-man"
 API_KEY = "AIzaSyDlz0JaaZ83vrnT5Ack776aJHYuA3tWT_E"  # same public web key already in index.html
 SITE_URL = "https://the-mustard-man.web.app"
 SITE_TITLE = "The Mustard Man"
-SITE_DESC = "A personal blog about life, thoughts, and questionable condiment habits."
+SITE_DESC = "Personal essays on hobbies, habits, and the rabbit holes worth obsessing over."
 
 FIRESTORE_BASE = f"https://firestore.googleapis.com/v1/projects/{PROJECT_ID}/databases/(default)/documents"
 
@@ -99,29 +99,51 @@ def slugify(s):
     return s.strip("-")
 
 
+def _safe_url(url):
+    u = (url or "").strip()
+    if re.match(r"^(https?://|/|#)", u, re.I):
+        return u
+    return ""
+
+
 def markdown_to_html(raw):
     if not raw:
         return ""
-    img_map = []
+    ph_map = []
+
+    def stash(html_snippet):
+        ph_map.append(html_snippet)
+        return f"\x00PH\x00{len(ph_map) - 1}\x00"
 
     def stash_img(m):
         alt, url = m.group(1), m.group(2)
-        img_map.append(f'<img src="{html.escape(url)}" alt="{html.escape(alt)}" class="post-img"/>')
-        return f"\x00IMG\x00{len(img_map) - 1}\x00"
+        safe = _safe_url(url)
+        if not safe:
+            return html.escape(alt)
+        return stash(f'<img src="{html.escape(safe)}" alt="{html.escape(alt)}" class="post-img"/>')
 
-    without_imgs = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", stash_img, raw)
-    esc = html.escape(without_imgs, quote=False)
+    def stash_link(m):
+        label, url = m.group(1), m.group(2)
+        safe = _safe_url(url)
+        if not safe:
+            return html.escape(label)
+        ext = ' target="_blank" rel="noopener noreferrer"' if re.match(r"^https?://", safe, re.I) else ""
+        return stash(f'<a href="{html.escape(safe)}"{ext}>{html.escape(label)}</a>')
 
-    def restore_imgs(t):
-        return re.sub(r"\x00IMG\x00(\d+)\x00", lambda m: img_map[int(m.group(1))], t)
+    text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", stash_img, raw)
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", stash_link, text)
+    esc = html.escape(text, quote=False)
+
+    def restore(t):
+        return re.sub(r"\x00PH\x00(\d+)\x00", lambda m: ph_map[int(m.group(1))], t)
 
     def inline(t):
         t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
         t = re.sub(r"\*(.+?)\*", r"<em>\1</em>", t)
         t = re.sub(r"`(.+?)`", r"<code>\1</code>", t)
-        return restore_imgs(t)
+        return restore(t)
 
-    out, para, in_list = [], [], False
+    out, para, list_type = [], [], None
 
     def flush_para():
         nonlocal para
@@ -130,37 +152,60 @@ def markdown_to_html(raw):
             para = []
 
     def flush_list():
-        nonlocal in_list
-        if in_list:
-            out.append("</ul>")
-            in_list = False
+        nonlocal list_type
+        if list_type:
+            out.append(f"</{list_type}>")
+            list_type = None
 
-    for line in esc.split("\n"):
-        if line.startswith("## "):
+    lines = esc.split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("### "):
             flush_para(); flush_list()
-            text = line[3:]
-            out.append(f'<h2 id="h-{slugify(text)}">{inline(text)}</h2>')
+            h = line[4:]
+            out.append(f'<h3 id="h-{slugify(h)}">{inline(h)}</h3>')
+        elif line.startswith("## "):
+            flush_para(); flush_list()
+            h = line[3:]
+            out.append(f'<h2 id="h-{slugify(h)}">{inline(h)}</h2>')
         elif line.startswith("> "):
             flush_para(); flush_list()
             out.append(f"<blockquote>{inline(line[2:])}</blockquote>")
         elif line.startswith("- "):
             flush_para()
-            if not in_list:
+            if list_type and list_type != "ul":
+                flush_list()
+            if not list_type:
                 out.append("<ul>")
-                in_list = True
+                list_type = "ul"
             out.append(f"<li>{inline(line[2:])}</li>")
+        elif re.match(r"^\d+\.\s+", line):
+            flush_para()
+            if list_type and list_type != "ol":
+                flush_list()
+            if not list_type:
+                out.append("<ol>")
+                list_type = "ol"
+            out.append(f"<li>{inline(re.sub(r'^\d+\.\s+', '', line))}</li>")
         elif re.match(r"^---+$", line.strip()):
             flush_para(); flush_list()
             out.append("<hr/>")
         elif line.strip() == "":
-            flush_list(); flush_para()
+            flush_para()
+            if list_type:
+                j = i + 1
+                while j < len(lines) and lines[j].strip() == "":
+                    j += 1
+                nxt = lines[j] if j < len(lines) else ""
+                continues = (list_type == "ul" and nxt.startswith("- ")) or (list_type == "ol" and bool(re.match(r"^\d+\.\s+", nxt)))
+                if not continues:
+                    flush_list()
         else:
-            if in_list:
+            if list_type:
                 flush_list()
             para.append(inline(line))
 
     flush_list(); flush_para()
-    return "\n".join(out)
+    return restore("\n".join(out))
 
 
 def strip_markdown(t):
@@ -168,12 +213,13 @@ def strip_markdown(t):
     if not t:
         return ""
     t = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", t)
+    t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", t)
     t = re.sub(r"\*\*(.+?)\*\*", r"\1", t)
     t = re.sub(r"\*(.+?)\*", r"\1", t)
     t = re.sub(r"`(.+?)`", r"\1", t)
     t = re.sub(r"^#{1,6}\s+", "", t, flags=re.M)
     t = re.sub(r"^>\s+", "", t, flags=re.M)
-    t = re.sub(r"^-\s+", "", t, flags=re.M)
+    t = re.sub(r"^(?:-|\d+\.)\s+", "", t, flags=re.M)
     t = re.sub(r"---+", "", t)
     t = re.sub(r"\s+", " ", t).strip()
     return t
@@ -196,17 +242,19 @@ POST_PAGE_TEMPLATE = """<!DOCTYPE html>
 <meta name="twitter:title" content="{title} — {site_title}"/>
 <meta name="twitter:description" content="{desc}"/>
 <link rel="canonical" href="{canonical}"/>
+<link rel="icon" type="image/png" href="{site_url}/mascot.png"/>
 <link rel="alternate" type="application/rss+xml" title="{site_title}" href="{site_url}/rss.xml"/>
 <style>
-  body{{background:#0d0d0d;color:#efefef;font-family:Georgia,serif;font-size:18px;line-height:1.8;
-       max-width:680px;margin:0 auto;padding:48px 24px}}
-  h1{{font-size:32px;margin-bottom:8px}}
-  .meta{{color:#777;font-size:14px;margin-bottom:32px}}
-  a{{color:#f5c518}}
-  .app-link{{display:inline-block;margin-top:40px;padding:10px 16px;border:1px solid #f5c518;text-decoration:none;color:#f5c518}}
-  blockquote{{border-left:4px solid #f5c518;padding-left:14px;color:#aaa;margin:20px 0}}
-  img{{max-width:100%}}
-  code{{background:#222;padding:1px 5px}}
+  body{{background:#FAF8F4;color:#1C1917;font-family:Georgia,serif;font-size:19px;line-height:1.8;
+       max-width:680px;margin:0 auto;padding:56px 24px}}
+  h1{{font-size:36px;line-height:1.2;margin-bottom:8px;letter-spacing:-0.02em}}
+  h2{{font-size:25px;margin:2em 0 0.6em}}
+  .meta{{color:#78716C;font-family:-apple-system,sans-serif;font-size:14px;margin-bottom:32px}}
+  a{{color:#B8820E}}
+  .app-link{{display:inline-block;margin-top:40px;padding:10px 18px;background:#B8820E;border-radius:6px;text-decoration:none;color:#FFFFFF;font-family:-apple-system,sans-serif;font-size:14px;font-weight:600}}
+  blockquote{{border-left:3px solid #B8820E;padding-left:18px;color:#44403C;font-style:italic;margin:24px 0}}
+  img{{max-width:100%;border-radius:8px}}
+  code{{background:#F3EFE6;padding:2px 6px;border-radius:4px;font-size:0.85em}}
 </style>
 <!-- Real visitors get redirected to the interactive app; crawlers and link-preview
      bots (which don't run JS) see this static content instead. -->
