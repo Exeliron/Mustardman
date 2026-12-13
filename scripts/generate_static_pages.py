@@ -185,7 +185,8 @@ def markdown_to_html(raw):
             if not list_type:
                 out.append("<ol>")
                 list_type = "ol"
-            out.append(f"<li>{inline(re.sub(r'^\d+\.\s+', '', line))}</li>")
+            item_text = re.sub(r"^\d+\.\s+", "", line)
+            out.append(f"<li>{inline(item_text)}</li>")
         elif re.match(r"^---+$", line.strip()):
             flush_para(); flush_list()
             out.append("<hr/>")
